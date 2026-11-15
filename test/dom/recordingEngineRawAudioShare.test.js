@@ -1,10 +1,42 @@
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { RecordingEngine } from "../../src/Recorder/RecordingEngine.js";
 import { appendRawAudioSamples, readRawAudioSamples } from "../../src/Recorder/rawAudio.js";
 import { createRecordingEngineConfig } from "../utils/engineConfig.js";
 
 describe("Recorder pages", () => {
   describe("Sharing captured audio", () => {
+    beforeEach(() => {
+      vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
+        "data:image/png;base64,iVBORw0KGgo=",
+      );
+    });
+
+    test.each(["pitch", "vibrato", "spectrogram"])(
+      "Sharing %s attaches its chart image alongside the WAV",
+      async (view) => {
+        navigator.share = vi.fn(async () => {});
+        const engine = new RecordingEngine(createRecordingEngineConfig());
+        const canvas = document.createElement("canvas");
+        canvas.width = 360;
+        canvas.height = 480;
+        engine.chartRenderers[view].setCanvas(canvas);
+        engine.state.activeView = view;
+        const drawImage = vi.spyOn(canvas.getContext("2d"), "drawImage");
+        try {
+          appendRawAudioSamples(engine.rawAudioState, new Float32Array(480));
+          await expect(engine.shareRawAudio()).resolves.toBe(true);
+          const { files } = navigator.share.mock.calls[0][0];
+          expect(files.map((file) => file.type)).toEqual(["audio/wav", "image/png"]);
+          expect(files[1].name).toBe(files[0].name.replace(/\.wav$/, ".png"));
+          expect(drawImage).toHaveBeenCalledWith(canvas, 0, 0);
+          expect(new Uint8Array(await files[1].arrayBuffer())).toEqual(
+            new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+          );
+        } finally {
+          engine.destroy();
+        }
+      },
+    );
     test("Silence auto-pause preserves the audio shown on the chart for export", async () => {
       vi.stubGlobal(
         "AudioWorkletNode",
@@ -48,6 +80,7 @@ describe("Recorder pages", () => {
         sendHop(0, 0);
         expect(readRawAudioSamples(engine.rawAudioState)).toEqual(pausedAudio);
         navigator.share = vi.fn(async () => {});
+        engine.chartRenderers[engine.state.activeView].setCanvas(document.createElement("canvas"));
         await engine.shareRawAudio();
         const file = navigator.share.mock.calls[0][0].files[0];
         const wav = new DataView(await file.arrayBuffer());
@@ -71,12 +104,13 @@ describe("Recorder pages", () => {
         appendRawAudioSamples(engine.rawAudioState, new Float32Array(48_000 * 3).fill(0.25));
         engine.rawAudioState.seconds = 22;
         engine.setUi({ hasEverRun: true, isWantedRunning: false });
+        engine.chartRenderers[engine.state.activeView].setCanvas(document.createElement("canvas"));
 
         await engine.shareRawAudio();
 
         expect(navigator.share).toHaveBeenCalledTimes(1);
         const [{ files }] = navigator.share.mock.calls[0];
-        expect(files).toHaveLength(1);
+        expect(files).toHaveLength(2);
         expect(files[0].name).toMatch(/^voicebox-last-3-seconds-\d{4}-\d{2}-\d{2}-\d{4}\.wav$/);
       } finally {
         engine.destroy();

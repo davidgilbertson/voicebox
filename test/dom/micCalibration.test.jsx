@@ -16,8 +16,24 @@ vi.mock("../../src/Recorder/micCalibration.js", async (importOriginal) => ({
 }));
 
 import { AppShell } from "../../src/AppShell.jsx";
+import { readMinVolumeThreshold } from "../../src/Recorder/config.js";
 
 describe("Settings", () => {
+  test.each([3, 9])(
+    "Calibration uses the measured volume %s as the minimum threshold",
+    async (volume) => {
+      calibrateStandaloneMock.mockResolvedValueOnce(volume);
+      const user = userEvent.setup();
+      render(<AppShell />);
+
+      await user.click(screen.getByRole("button", { name: "Scales" }));
+      await user.click(screen.getByLabelText("Open settings"));
+      await user.click(screen.getByRole("button", { name: /Record minimum volume/i }));
+
+      await waitFor(() => expect(readMinVolumeThreshold()).toBe(volume));
+    },
+  );
+
   test("Calibrating the mic on the scales page measures without starting the recorder", async () => {
     const user = userEvent.setup();
     render(<AppShell />);

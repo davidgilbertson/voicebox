@@ -141,10 +141,12 @@ export function estimateTimelineCenterCents({
   recentSampleCount = 160,
 }) {
   if (!ring || ring.sampleCount <= 0) return null;
-  const start = Math.max(0, ring.sampleCount - Math.max(1, Math.floor(recentSampleCount)));
+  // The newest five time steps are still being post-processed; don't let them move the center.
+  const end = ring.sampleCount - 5;
+  const start = Math.max(0, end - Math.max(1, Math.floor(recentSampleCount)));
   let sum = 0;
   let finiteCount = 0;
-  for (let i = start; i < ring.sampleCount; i += 1) {
+  for (let i = start; i < end; i += 1) {
     if (detectionAlphas && detectionAlphas[i] < 0.99) continue;
     const value = ring.at(i);
     if (!Number.isFinite(value)) continue;

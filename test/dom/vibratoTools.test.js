@@ -113,14 +113,24 @@ describe("Vibrato", () => {
 
   describe("Center estimation", () => {
     test("Uses vibrato-only samples for the pitch-history center", () => {
-      const ring = createRingFromSeries([100, 100, 100, 300, 300, 300]);
-      const detectionAlphas = Float32Array.from([0.25, 0.25, 0.25, 1, 1, 1]);
+      const ring = createRingFromSeries([100, 100, 100, 300, 300, 300, 900, 900, 900, 900, 900]);
+      const detectionAlphas = Float32Array.from([0.25, 0.25, 0.25, 1, 1, 1, 1, 1, 1, 1, 1]);
       const center = estimateTimelineCenterCents({
         ring,
         detectionAlphas,
         recentSampleCount: ring.sampleCount,
       });
       assert.equal(center, 300);
+    });
+
+    test("Excludes the five newest unprocessed samples from the recent center window", () => {
+      const ring = createRingFromSeries([100, 200, 300, 400, 900, 900, 900, 900, 900]);
+      assert.equal(estimateTimelineCenterCents({ ring, recentSampleCount: 3 }), 300);
+    });
+
+    test("Keeps the current center until processed samples are available", () => {
+      const ring = createRingFromSeries([900, 900, 900, 900, 900]);
+      assert.equal(estimateTimelineCenterCents({ ring }), null);
     });
   });
 });

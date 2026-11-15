@@ -26,6 +26,7 @@ import {
 } from "./rawAudio.js";
 import { getPicaWindowSampleCount } from "./picaPitch.js";
 import { RingBuffer } from "./ringBuffer.js";
+import { createChartCaptureFile } from "./chartCapture.js";
 
 const VIBRATO_RATE_SMOOTHING_TIME_MS = 630;
 const RAW_AUDIO_SAVE_PICKER_ID = "voicebox-raw-audio";
@@ -649,7 +650,9 @@ export class RecordingEngine {
     if (typeof navigator.share !== "function" || typeof navigator.canShare !== "function")
       return false;
     const file = createRawAudioExportFile(this.rawAudioState);
-    return navigator.canShare({ files: [file] });
+    return navigator.canShare({
+      files: [file, new File([], "chart.png", { type: "image/png" })],
+    });
   };
 
   canDownloadRawAudio = () => {
@@ -662,8 +665,12 @@ export class RecordingEngine {
     this.setUi({ isSharingRawAudio: true, rawAudioShareError: "" });
     try {
       const file = createRawAudioExportFile(this.rawAudioState);
+      const image = createChartCaptureFile(
+        this.chartRenderers[this.state.activeView].canvas,
+        file.name.replace(/\.wav$/, ".png"),
+      );
       await navigator.share({
-        files: [file],
+        files: [file, image],
         title: "Voicebox capture",
         text: "Pitch capture from Voicebox",
       });
