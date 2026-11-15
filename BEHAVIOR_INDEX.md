@@ -24,8 +24,8 @@ Settings > Developer mode unlocks after four quick taps on the settings heading 
 Settings > The share button only appears for paused recorder views with captured audio	test/dom/appSettings.test.jsx:200
 Settings > Developer mode shows a paused download button in recorder views	test/dom/appSettings.test.jsx:225
 App startup > Saved settings are read into the initial app config	test/dom/appStartupSettings.test.jsx:9
-App startup > The remembered max volume is stable across engine construction	test/dom/appStartupSettings.test.jsx:54
-App startup > The audio engines initialize from saved settings on startup	test/dom/appStartupSettings.test.jsx:66
+App startup > The remembered max volume is stable across engine construction	test/dom/appStartupSettings.test.jsx:57
+App startup > The audio engines initialize from saved settings on startup	test/dom/appStartupSettings.test.jsx:69
 App shell > Opening and closing settings keeps the active view	test/dom/appTimelineResetPolicy.test.jsx:7
 App shell > The update banner shows when a new version is downloading	test/dom/appUpdateBanner.test.jsx:6
 App shell > Navigation > The active view is restored from localStorage and saved on switch	test/dom/appViewSwitching.test.jsx:9
@@ -36,21 +36,29 @@ Charts > The pitch renderer fades the latest unstable tail samples	test/dom/char
 Pitch line color > Palette colors have bottom and top intensity plateaus	test/dom/colorTools.test.js:5
 Settings > The minimum volume threshold persists and rejects non-positive values	test/dom/config.test.js:5
 Focus visibility > Focus rings stay hidden until Tab or Space is pressed	test/dom/focusVisibility.test.js:5
-Recorder pages > Per-hop processing > Calibrated quiet and loud inputs produce the same pitch, spectrum and pitch colour	test/dom/hopProcessing.test.js:70
-Recorder pages > Per-hop processing > Resetting the remembered maximum immediately changes spectrogram normalization	test/dom/hopProcessing.test.js:94
-Recorder pages > Per-hop processing > Moderate notes keep their pitch after a loud note raises the remembered maximum	test/dom/hopProcessing.test.js:107
-Recorder pages > Per-hop processing > Repeated hops preserve raw pitch samples and do not accumulate spectrogram gain	test/dom/hopProcessing.test.js:128
-Recorder pages > Per-hop processing > A silent waveform produces no pitch even when the volume gate is open	test/dom/hopProcessing.test.js:138
-Recorder pages > Per-hop processing > The spectrogram maps normalized decibels without another volume gain	test/dom/hopProcessing.test.js:144
-Recorder pages > Per-hop processing > Silence gating skips writing pitch history when it pauses on the first hop	test/dom/hopProcessing.test.js:149
-Recorder pages > Per-hop processing > Raw audio determines pitch even when the spectrum has no peak	test/dom/hopProcessing.test.js:157
-Recorder pages > Per-hop processing > Pitch detection respects the configured pitch range	test/dom/hopProcessing.test.js:170
-Recorder pages > Per-hop processing > Pitch stays unavailable until enough raw samples have arrived	test/dom/hopProcessing.test.js:182
-Recorder pages > Per-hop processing > Below-threshold audio produces no pitch when auto-pause is disabled	test/dom/hopProcessing.test.js:188
-Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution false	test/dom/hopProcessing.test.js:197
-Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution true	test/dom/hopProcessing.test.js:197
-Recorder pages > Per-hop processing > The base analyser is skipped when PICA reads from the high-res spectrogram	test/dom/hopProcessing.test.js:215
-Settings > Calibrating the mic on the scales page measures without starting the recorder	test/dom/micCalibration.test.jsx:21
+Recorder pages > Per-hop processing > Sound at the calibrated minimum 3 resumes pitch capture while quieter sound pauses it	test/dom/hopProcessing.test.js:71
+Recorder pages > Per-hop processing > Sound at the calibrated minimum 10 resumes pitch capture while quieter sound pauses it	test/dom/hopProcessing.test.js:71
+Recorder pages > Per-hop processing > Calibrated quiet and loud inputs produce the same pitch, spectrum and pitch colour	test/dom/hopProcessing.test.js:89
+Recorder pages > Per-hop processing > Piano pitch averages the latest 200 ms before display smoothing (smoothing: false)	test/dom/hopProcessing.test.js:113
+Recorder pages > Per-hop processing > Piano pitch averages the latest 200 ms before display smoothing (smoothing: true)	test/dom/hopProcessing.test.js:113
+Recorder pages > Per-hop processing > Piano averaging rereads corrected outliers and starts fresh after silence	test/dom/hopProcessing.test.js:136
+Recorder pages > Per-hop processing > Live detected pitch clears on silence even when pitch history is paused	test/dom/hopProcessing.test.js:153
+Recorder pages > Per-hop processing > Resetting the remembered maximum immediately changes spectrogram normalization	test/dom/hopProcessing.test.js:164
+Recorder pages > Per-hop processing > Moderate notes keep their pitch after a loud note raises the remembered maximum	test/dom/hopProcessing.test.js:177
+Recorder pages > Per-hop processing > Repeated hops preserve raw pitch samples and do not accumulate spectrogram gain	test/dom/hopProcessing.test.js:198
+Recorder pages > Per-hop processing > A silent waveform produces no pitch even when the volume gate is open	test/dom/hopProcessing.test.js:208
+Recorder pages > Per-hop processing > The spectrogram maps normalized decibels without another volume gain	test/dom/hopProcessing.test.js:214
+Recorder pages > Per-hop processing > Silence gating skips writing pitch history when it pauses on the first hop	test/dom/hopProcessing.test.js:219
+Recorder pages > Per-hop processing > Raw audio determines pitch even when the spectrum has no peak	test/dom/hopProcessing.test.js:227
+Recorder pages > Per-hop processing > Pitch detection respects the configured pitch range	test/dom/hopProcessing.test.js:240
+Recorder pages > Per-hop processing > Pitch stays unavailable until enough raw samples have arrived	test/dom/hopProcessing.test.js:252
+Recorder pages > Per-hop processing > Below-threshold audio produces no pitch when auto-pause is disabled	test/dom/hopProcessing.test.js:258
+Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution false	test/dom/hopProcessing.test.js:267
+Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution true	test/dom/hopProcessing.test.js:267
+Recorder pages > Per-hop processing > The base analyser is skipped when PICA reads from the high-res spectrogram	test/dom/hopProcessing.test.js:285
+Settings > Calibration uses the measured volume 3 as the minimum threshold	test/dom/micCalibration.test.jsx:22
+Settings > Calibration uses the measured volume 9 as the minimum threshold	test/dom/micCalibration.test.jsx:22
+Settings > Calibrating the mic on the scales page measures without starting the recorder	test/dom/micCalibration.test.jsx:37
 Microphone selection > A saved headset microphone overrides automatic selection when capture starts	test/dom/microphoneSelection.test.jsx:25
 Microphone selection > An unavailable saved microphone falls back to automatic without forgetting the choice (OverconstrainedError)	test/dom/microphoneSelection.test.jsx:34
 Microphone selection > An unavailable saved microphone falls back to automatic without forgetting the choice (NotFoundError)	test/dom/microphoneSelection.test.jsx:34
@@ -62,8 +70,26 @@ Microphone selection > Settings hide the selector with only one microphone regar
 Microphone selection > Settings hide the selector with only one microphone regardless of the saved choice (external)	test/dom/microphoneSelection.test.jsx:93
 Microphone selection > An unavailable saved choice displays Automatic and can be replaced	test/dom/microphoneSelection.test.jsx:107
 Microphone selection > Settings hide the microphone selector until device names become available	test/dom/microphoneSelection.test.jsx:121
-Scales page > Piano > Pressing a key highlights it while the note sounds	test/dom/pianoHighlight.test.jsx:38
-Scales page > Piano > Programmatically played MIDI notes highlight the matching piano keys	test/dom/pianoHighlight.test.jsx:66
+Scales page > Piano > Keyboard activation keeps playing C4 after audio starts without doubling pointer notes	test/dom/pianoHighlight.test.jsx:38
+Scales page > Piano > Keyboard activation keeps playing C#4 after audio starts without doubling pointer notes	test/dom/pianoHighlight.test.jsx:38
+Scales page > Piano > Rounded keys have black backing while keeping their blue highlight layers (pitch alignment: false)	test/dom/pianoHighlight.test.jsx:53
+Scales page > Piano > Rounded keys have black backing while keeping their blue highlight layers (pitch alignment: true)	test/dom/pianoHighlight.test.jsx:53
+Scales page > Piano > Pressing a key highlights it while the note sounds	test/dom/pianoHighlight.test.jsx:63
+Scales page > Piano > Programmatically played MIDI notes highlight the matching piano keys	test/dom/pianoHighlight.test.jsx:91
+Pitch page > The optional piano is hidden by default and its settings checkbox remembers showing and hiding it	test/dom/pitchPiano.test.jsx:22
+Pitch page > The pitch piano uses the pitch range, plays notes without toggling recording, and stays off other recorder pages	test/dom/pitchPiano.test.jsx:45
+Pitch page > Detected notes highlight white and black keys only when enabled, clear on silence and pause, and remember the setting	test/dom/pitchPiano.test.jsx:82
+Pitch page > Live audio hops light the detected piano key and silence clears it	test/dom/pitchPiano.test.jsx:126
+Pitch page > Piano keys retain the current note around boundaries and switch beyond the 15-cent margin	test/dom/pitchPiano.test.jsx:156
+Pitch page > Averaging and the switching margin keep 4 Hz vibrato on one piano key	test/dom/pitchPiano.test.jsx:185
+Pitch page > Averaging and the switching margin keep 5 Hz vibrato on one piano key	test/dom/pitchPiano.test.jsx:185
+Pitch page > Averaging and the switching margin keep 6 Hz vibrato on one piano key	test/dom/pitchPiano.test.jsx:185
+Pitch page > Detected note listeners update only at note changes and clear when audio stops	test/dom/pitchPiano.test.jsx:210
+Pitch page > C key centers match chart lines for C3 to C5, including endpoint notes	test/dom/pitchPiano.test.jsx:231
+Pitch page > C key centers match chart lines for A2 to F5, including endpoint notes	test/dom/pitchPiano.test.jsx:231
+Pitch page > C key centers match chart lines for C#3 to F#5, including endpoint notes	test/dom/pitchPiano.test.jsx:231
+Pitch page > C key centers match chart lines for A0 to C8, including endpoint notes	test/dom/pitchPiano.test.jsx:231
+Pitch page > C key centers match chart lines for B3 to C4, including endpoint notes	test/dom/pitchPiano.test.jsx:231
 Pitch detection > Pitch-history length and resolution follow the sample rate and duration	test/dom/pitchProcessing.test.js:47
 Pitch detection > The column rate sets the pitch-history resolution	test/dom/pitchProcessing.test.js:75
 Pitch detection > Silence auto-pause can be disabled so pitch history keeps advancing with NaN values	test/dom/pitchProcessing.test.js:98
@@ -88,9 +114,27 @@ Pitch detection > Outlier and gap cleaning > 2-value island surrounded by NaNs i
 Pitch detection > Outlier and gap cleaning > 3-value island surrounded by NaNs is dropped	test/dom/pitchProcessing.test.js:342
 Pitch detection > Outlier and gap cleaning > M shape disappears after successive 1-outlier passes	test/dom/pitchProcessing.test.js:356
 Recorder pages > Pending audio start is cancelled if the app backgrounds before start completes	test/dom/recordingEngineForegroundRace.test.jsx:29
-Recorder pages > Sharing captured audio > Silence auto-pause preserves the audio shown on the chart for export	test/dom/recordingEngineRawAudioShare.test.js:8
-Recorder pages > Sharing captured audio > The shared wav filename uses the actual captured duration	test/dom/recordingEngineRawAudioShare.test.js:62
-Recorder pages > Sharing captured audio > The downloaded wav filename matches the shared name and reuses the picker id	test/dom/recordingEngineRawAudioShare.test.js:86
+Recorder pages > Sharing captured audio > Sharing pitch attaches its chart image alongside the WAV	test/dom/recordingEngineRawAudioShare.test.js:14
+Recorder pages > Sharing captured audio > Sharing vibrato attaches its chart image alongside the WAV	test/dom/recordingEngineRawAudioShare.test.js:14
+Recorder pages > Sharing captured audio > Sharing spectrogram attaches its chart image alongside the WAV	test/dom/recordingEngineRawAudioShare.test.js:14
+Recorder pages > Sharing captured audio > Silence auto-pause preserves the audio shown on the chart for export	test/dom/recordingEngineRawAudioShare.test.js:40
+Recorder pages > Sharing captured audio > The shared wav filename uses the actual captured duration	test/dom/recordingEngineRawAudioShare.test.js:95
+Recorder pages > Sharing captured audio > The downloaded wav filename matches the shared name and reuses the picker id	test/dom/recordingEngineRawAudioShare.test.js:120
+Recorder pages > Recovery after sleep > Healthy capture, including silence, returns without requesting the microphone again	test/dom/recordingEngineRecovery.test.js:57
+Recorder pages > Recovery after sleep > A interrupted context is resumed without replacing capture when samples return	test/dom/recordingEngineRecovery.test.js:66
+Recorder pages > Recovery after sleep > A suspended context is resumed without replacing capture when samples return	test/dom/recordingEngineRecovery.test.js:66
+Recorder pages > Recovery after sleep > A pending resume attempt does not prevent replacing stalled capture	test/dom/recordingEngineRecovery.test.js:80
+Recorder pages > Recovery after sleep > A rejected resume attempt does not prevent replacing stalled capture	test/dom/recordingEngineRecovery.test.js:80
+Recorder pages > Recovery after sleep > Capture that is stalled requests a fresh microphone session once after returning	test/dom/recordingEngineRecovery.test.js:95
+Recorder pages > Recovery after sleep > Capture that is muted requests a fresh microphone session once after returning	test/dom/recordingEngineRecovery.test.js:95
+Recorder pages > Recovery after sleep > An ended microphone track is replaced immediately on return	test/dom/recordingEngineRecovery.test.js:113
+Recorder pages > Recovery after sleep > Temporary microphone muting can recover without a fresh request	test/dom/recordingEngineRecovery.test.js:123
+Recorder pages > Recovery after sleep > Pending recovery is cancelled on pause	test/dom/recordingEngineRecovery.test.js:134
+Recorder pages > Recovery after sleep > Pending recovery is cancelled on background	test/dom/recordingEngineRecovery.test.js:134
+Recorder pages > Recovery after sleep > Pending recovery is cancelled on scales	test/dom/recordingEngineRecovery.test.js:134
+Recorder pages > Recovery after sleep > Pending recovery is cancelled on destroy	test/dom/recordingEngineRecovery.test.js:134
+Recorder pages > Recovery after sleep > Deliberately paused recording stays paused after returning	test/dom/recordingEngineRecovery.test.js:148
+Recorder pages > Recovery after sleep > With background capture disabled, returning starts one new session as before	test/dom/recordingEngineRecovery.test.js:157
 Scales page > Gestures > A right swipe shows right-direction gesture feedback	test/dom/scalesGestures.test.jsx:83
 Scales page > Gestures > An up swipe shows up-direction gesture feedback	test/dom/scalesGestures.test.jsx:93
 Scales page > Gestures > A down swipe shows down-direction gesture feedback	test/dom/scalesGestures.test.jsx:103
@@ -126,6 +170,8 @@ Vibrato > Rate estimation > Returns null for silent gaps	test/dom/vibratoTools.t
 Vibrato > Rate estimation > Handles rounded plateaus	test/dom/vibratoTools.test.js:80
 Vibrato > Rate estimation > Handles a turning point at the second-last sample	test/dom/vibratoTools.test.js:101
 Vibrato > Center estimation > Uses vibrato-only samples for the pitch-history center	test/dom/vibratoTools.test.js:115
+Vibrato > Center estimation > Excludes the five newest unprocessed samples from the recent center window	test/dom/vibratoTools.test.js:126
+Vibrato > Center estimation > Keeps the current center until processed samples are available	test/dom/vibratoTools.test.js:131
 Battery usage > Reads -- until at least one minute has elapsed	test/unit/batteryUsage.test.js:5
 Battery usage > Computes %/min from the app-open baseline to the current charge	test/unit/batteryUsage.test.js:19
 Battery usage > Returns null when charging or battery info is unavailable	test/unit/batteryUsage.test.js:37

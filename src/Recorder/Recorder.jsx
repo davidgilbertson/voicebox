@@ -48,7 +48,7 @@ export function Recorder({ activeView, settingsOpen, engine, developerMode }) {
     <>
       <div
         ref={chartContainerRef}
-        className="relative flex min-h-0 flex-1 flex-col"
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col"
         onPointerDown={onChartPointerDown}
         data-testid="recorder-chart-area"
       >

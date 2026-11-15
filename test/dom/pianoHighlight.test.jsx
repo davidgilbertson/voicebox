@@ -35,6 +35,31 @@ afterEach(() => {
 
 describe("Scales page", () => {
   describe("Piano", () => {
+    test.each(["C4", "C#4"])(
+      "Keyboard activation keeps playing %s after audio starts without doubling pointer notes",
+      async (note) => {
+        render(<Piano />);
+        const key = screen.getByRole("button", { name: note });
+        await act(async () => fireEvent.click(key, { detail: 1 }));
+        await act(async () => fireEvent.click(key, { detail: 0 }));
+        expect(playNoteMock).toHaveBeenCalledTimes(2);
+        await act(async () => {
+          fireEvent.pointerDown(key);
+          fireEvent.click(key, { detail: 1 });
+        });
+        expect(playNoteMock).toHaveBeenCalledTimes(3);
+      },
+    );
+    test.each([false, true])(
+      "Rounded keys have black backing while keeping their blue highlight layers (pitch alignment: %s)",
+      (alignToPitch) => {
+        const { container } = render(<Piano alignToPitch={alignToPitch} />);
+        expect(container.firstElementChild).toHaveClass("bg-black");
+        expect(screen.getByRole("button", { name: "C4" })).toHaveClass("bg-blue-400");
+        expect(screen.getByRole("button", { name: "C#4" })).toHaveClass("bg-blue-600");
+      },
+    );
+
     test("Pressing a key highlights it while the note sounds", async () => {
       render(<Piano />);
       const c4Key = screen.getByRole("button", { name: "C4" });

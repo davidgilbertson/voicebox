@@ -1,4 +1,9 @@
-import { readActiveView, readDeveloperMode } from "./AppShell/config.js";
+import {
+  readActiveView,
+  readDeveloperMode,
+  readShowPitchPiano,
+  readHighlightPitchPiano,
+} from "./AppShell/config.js";
 import {
   readScaleBpm,
   readScaleGestureHelpDismissed,
@@ -26,6 +31,8 @@ export function readConfig() {
     app: {
       activeView: readActiveView(),
       developerMode: readDeveloperMode(),
+      showPitchPiano: readShowPitchPiano(),
+      highlightPitchPiano: readHighlightPitchPiano(),
     },
     shared: {
       keepRunningInBackground: readKeepRunningInBackground(),

@@ -11,7 +11,7 @@ import { createSpectrogramBuffers, processOneAudioHop } from "./hopProcessing.js
 import { createRecorderAudioSession, destroyRecorderAudioSession } from "./audioSession.js";
 import { calibrateMinVolumeThreshold as runVolumeCalibration } from "./micCalibration.js";
 import { subscribeToForegroundChanges } from "../foreground.js";
-import { noteNameToCents, noteNameToHz } from "../pitchScale.js";
+import { midiToNoteName, noteNameToCents, noteNameToHz } from "../pitchScale.js";
 import { clamp } from "../tools.js";
 import { PitchChartRenderer } from "./Pitch/pitchTools.js";
 import { SpectrogramChartRenderer } from "./Spectrogram/spectrogramTools.js";
@@ -73,6 +73,8 @@ function setStreamListeningEnabled(stream, enabled) {
 export class RecordingEngine {
   constructor(config) {
     this.listeners = new Set();
+    this.detectedNoteListeners = new Set();
+    this.detectedNote = null;
 
     this.containerRef = null;
     const renderScale = config.halfResolutionCanvas ? 0.5 : 1;
@@ -175,14 +177,57 @@ export class RecordingEngine {
       ring: new RingBuffer(this.audioSessionState.picaWindowSamples.length),
     };
     this.pendingAudioRestart = false;
+    this.foregroundRecovery = null;
     this.unsubscribeForeground = subscribeToForegroundChanges(this.onForegroundChange);
 
     this.ensureRenderLoop();
   }
 
   onForegroundChange = (isForeground) => {
+    const wasForeground = this.state.isForeground;
     this.state.isForeground = isForeground;
     this.syncAudioState();
+    if (!isForeground) {
+      clearTimeout(this.foregroundRecovery?.timer);
+      this.foregroundRecovery = null;
+    } else if (!wasForeground && this.state.ui.isAudioRunning) {
+      this.recoverAudioAfterForeground();
+    }
+  };
+
+  recoverAudioAfterForeground = () => {
+    const { context, stream } = this.audioSessionState;
+    // Ended tracks cannot recover, so there is no reason to wait for samples.
+    if (stream.getAudioTracks().some((track) => track.readyState === "ended")) {
+      this.restartAudio();
+      return;
+    }
+    const recovery = { receivedAudio: false, timer: null };
+    this.foregroundRecovery = recovery;
+
+    if (context.state === "suspended" || context.state === "interrupted") {
+      // Do not await resume: Safari can leave its promise pending after sleep.
+      context.resume().catch((error) => console.warn("Unable to resume microphone audio", error));
+    }
+
+    // Allow about 22 normal audio hops for natural recovery without a long wait
+    // after wake. This is a UX grace period, not a browser-mandated delay.
+    // Worklet messages arrive even during silence, unlike pitch/chart updates.
+    recovery.timer = setTimeout(() => {
+      this.foregroundRecovery = null;
+      const tracks = stream.getAudioTracks();
+      if (
+        !recovery.receivedAudio ||
+        tracks.some((track) => track.readyState === "ended" || track.muted)
+      ) {
+        console.info("Restarting microphone after foreground recovery", {
+          contextState: context.state,
+          receivedAudio: recovery.receivedAudio,
+          tracks: tracks.map((track) => ({ readyState: track.readyState, muted: track.muted })),
+        });
+        this.restartAudio();
+      }
+    }, 300);
   };
 
   setUi = (nextPartial) => {
@@ -213,6 +258,7 @@ export class RecordingEngine {
         highResSpectrogramBuffers: this.highResSpectrogramBuffers,
       },
     });
+    this.setDetectedPitch(result.detectedPitchCents);
     this.state.skipNextSpectrumFrame = result.nextSkipNextSpectrumFrame;
     this.state.lineStrengthEma = result.nextLineStrengthEma;
     this.spectrogramBuffers = result.spectrogramBuffers;
@@ -244,6 +290,7 @@ export class RecordingEngine {
         workletModuleUrl: new URL("./worklets/audioWorklet.js", import.meta.url),
         onWorkletMessage: (event) => {
           if (!this.state.ui.isWantedRunning) return;
+          if (this.foregroundRecovery) this.foregroundRecovery.receivedAudio = true;
           const sampleCount = Number(event.data.sampleCount);
           this.state.volume = Number(event.data.volume) || 0;
           appendRawAudioSamples(this.pitchAudioState, event.data.samples);
@@ -340,6 +387,9 @@ export class RecordingEngine {
   };
 
   stopAudio = () => {
+    clearTimeout(this.foregroundRecovery?.timer);
+    this.foregroundRecovery = null;
+    this.setDetectedPitch(Number.NaN);
     this.state.startAttempt += 1;
     destroyRecorderAudioSession(this.audioSessionState);
     this.audioSessionState.context = null;
@@ -611,6 +661,7 @@ export class RecordingEngine {
   };
 
   setWantsToRun = (isWanted) => {
+    if (!isWanted) this.setDetectedPitch(Number.NaN);
     this.setUi({ isWantedRunning: Boolean(isWanted), rawAudioShareError: "" });
     this.syncAudioState();
   };
@@ -732,6 +783,23 @@ export class RecordingEngine {
     this.unsubscribeForeground = null;
     this.stopAudio();
     this.listeners.clear();
+    this.detectedNoteListeners.clear();
+  };
+
+  setDetectedPitch = (cents) => {
+    if (!Number.isFinite(cents)) this.pitchProcessingState.pianoMeanSampleCount = 0;
+    // Keep the current key until pitch crosses 15 cents beyond its normal halfway boundary.
+    if (this.detectedNote && Math.abs(cents - noteNameToCents(this.detectedNote)) <= 65) return;
+    const note = midiToNoteName(69 + (cents - noteNameToCents("A4")) / 100);
+    if (note === this.detectedNote) return;
+    this.detectedNote = note;
+    for (const listener of this.detectedNoteListeners) listener(note);
+  };
+
+  subscribeDetectedNote = (listener) => {
+    this.detectedNoteListeners.add(listener);
+    listener(this.detectedNote);
+    return () => this.detectedNoteListeners.delete(listener);
   };
 
   subscribeUi = (listener) => {

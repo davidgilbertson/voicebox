@@ -2,12 +2,18 @@ import { Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Recorder } from "./Recorder/Recorder.jsx";
 import { ScalesPage } from "./ScalesPage/ScalesPage.jsx";
+import { Piano } from "./ScalesPage/Piano.jsx";
 import { SettingsPanel } from "./SettingsPanel.jsx";
 import { RecordingEngine } from "./Recorder/RecordingEngine.js";
 import { createBatteryUsageMonitor } from "./Recorder/batteryUsage.js";
 import { PlaybackEngine } from "./ScalesPage/PlaybackEngine.js";
 import { calibrateMinVolumeThreshold } from "./Recorder/micCalibration.js";
-import { writeActiveView, writeDeveloperMode } from "./AppShell/config.js";
+import {
+  writeActiveView,
+  writeDeveloperMode,
+  writeShowPitchPiano,
+  writeHighlightPitchPiano,
+} from "./AppShell/config.js";
 import { PITCH_NOTE_OPTIONS } from "./pitchScale.js";
 import { computeIsForeground, subscribeToForegroundChanges } from "./foreground.js";
 import { writeScaleMaxNote, writeScaleMinNote } from "./ScalesPage/config.js";
@@ -45,6 +51,10 @@ export function AppShell({ downloadingUpdate = false }) {
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [developerMode, setDeveloperMode] = useState(() => config.app.developerMode);
+  const [highlightPitchPiano, setHighlightPitchPiano] = useState(
+    () => config.app.highlightPitchPiano,
+  );
+  const [showPitchPiano, setShowPitchPiano] = useState(() => config.app.showPitchPiano);
   const [scaleMinNote, setScaleMinNote] = useState(() => config.scales.scaleMinNote);
   const [scaleMaxNote, setScaleMaxNote] = useState(() => config.scales.scaleMaxNote);
   const [keepRunningInBackground, setKeepRunningInBackground] = useState(
@@ -92,6 +102,14 @@ export function AppShell({ downloadingUpdate = false }) {
   useEffect(() => {
     writeDeveloperMode(developerMode);
   }, [developerMode]);
+
+  useEffect(() => {
+    writeShowPitchPiano(showPitchPiano);
+  }, [showPitchPiano]);
+
+  useEffect(() => {
+    writeHighlightPitchPiano(highlightPitchPiano);
+  }, [highlightPitchPiano]);
 
   useEffect(() => subscribeToForegroundChanges(setIsForeground), []);
 
@@ -319,12 +337,26 @@ export function AppShell({ downloadingUpdate = false }) {
               engine={scalesPlaybackEngine}
             />
           ) : (
-            <Recorder
-              activeView={activeView}
-              settingsOpen={settingsOpen}
-              engine={recorderEngine}
-              developerMode={developerMode}
-            />
+            <div className="relative flex min-h-0 flex-1 overflow-hidden">
+              {activeView === "pitch" && showPitchPiano ? (
+                <div className="min-h-0 w-32 shrink-0">
+                  <Piano
+                    minNote={pitchMinNote}
+                    maxNote={pitchMaxNote}
+                    alignToPitch
+                    subscribeToDetectedNotes={
+                      highlightPitchPiano ? recorderEngine.subscribeDetectedNote : undefined
+                    }
+                  />
+                </div>
+              ) : null}
+              <Recorder
+                activeView={activeView}
+                settingsOpen={settingsOpen}
+                engine={recorderEngine}
+                developerMode={developerMode}
+              />
+            </div>
           )}
           <footer className="relative flex h-12 items-stretch gap-2 pt-0 pr-2 pb-0 pl-0 text-xs text-slate-300">
             <div className="flex flex-1 items-stretch">
@@ -412,6 +444,10 @@ export function AppShell({ downloadingUpdate = false }) {
             onClose={() => setSettingsOpen(false)}
             developerMode={developerMode}
             onDeveloperModeChange={setDeveloperMode}
+            highlightPitchPiano={highlightPitchPiano}
+            onHighlightPitchPianoChange={setHighlightPitchPiano}
+            showPitchPiano={showPitchPiano}
+            onShowPitchPianoChange={setShowPitchPiano}
             scaleMinNote={scaleMinNote}
             scaleMaxNote={scaleMaxNote}
             scaleNoteOptions={PITCH_NOTE_OPTIONS}

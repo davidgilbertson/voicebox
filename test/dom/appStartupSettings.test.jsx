@@ -15,6 +15,7 @@ describe("App startup", () => {
     localStorage.setItem("voicebox.minVolumeThreshold", "3.5");
     localStorage.setItem("voicebox.keepRunningInBackground", "true");
     localStorage.setItem("voicebox.developerMode", "true");
+    localStorage.setItem("voicebox.showPitchPiano", "true");
     localStorage.setItem("voicebox.scales.bpm", "320");
     localStorage.setItem("voicebox.scales.minNote", "B2");
     localStorage.setItem("voicebox.scales.maxNote", "F4");
@@ -24,6 +25,8 @@ describe("App startup", () => {
       app: {
         activeView: "pitch",
         developerMode: true,
+        showPitchPiano: true,
+        highlightPitchPiano: false,
       },
       shared: {
         keepRunningInBackground: true,

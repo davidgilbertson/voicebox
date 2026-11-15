@@ -3,6 +3,7 @@ import { createPitchProcessingState } from "../../src/Recorder/pitchProcessing.j
 import { createSpectrogramBuffers, processOneAudioHop } from "../../src/Recorder/hopProcessing.js";
 import { getPicaWindowSampleCount } from "../../src/Recorder/picaPitch.js";
 import { appendRawAudioSamples, createRawAudioState } from "../../src/Recorder/rawAudio.js";
+import * as picaPitch from "../../src/Recorder/picaPitch.js";
 import { hzToCents } from "../../src/pitchScale.js";
 import { SpectrogramChartRenderer } from "../../src/Recorder/Spectrogram/spectrogramTools.js";
 
@@ -67,6 +68,24 @@ function createHop({
 
 describe("Recorder pages", () => {
   describe("Per-hop processing", () => {
+    test.each([3, 10])(
+      "Sound at the calibrated minimum %s resumes pitch capture while quieter sound pauses it",
+      (minimum) => {
+        const hop = createHop({ volume: minimum - 0.1 });
+        hop.engineState.minVolumeThreshold = minimum;
+        processOneAudioHop(hop);
+        expect(hop.hopState.processingState.silencePaused).toBe(true);
+
+        hop.engineState.volume = minimum;
+        processOneAudioHop(hop);
+        expect(hop.hopState.processingState.silencePaused).toBe(false);
+        expect(hop.hopState.processingState.rawPitchCentsRing.newest()).toBeCloseTo(
+          hzToCents(220),
+          0,
+        );
+      },
+    );
+
     test("Calibrated quiet and loud inputs produce the same pitch, spectrum and pitch colour", () => {
       const outputs = [1, 8].map((scale) => {
         const hop = createHop({ amplitude: 0.01 * scale });
@@ -89,6 +108,57 @@ describe("Recorder pages", () => {
       expect(outputs[1].pitch).toBeCloseTo(outputs[0].pitch, 4);
       expect(outputs[1].colour).toBeCloseTo(outputs[0].colour, 6);
       expect(outputs[1].spectrum).toBeCloseTo(outputs[0].spectrum, 4);
+    });
+
+    test.each([false, true])(
+      "Piano pitch averages the latest 200 ms before display smoothing (smoothing: %s)",
+      (smoothing) => {
+        const hop = createHop();
+        hop.engineState.smoothing = smoothing;
+        const anchor = hzToCents(220);
+        const series = [...Array(20).fill(anchor), ...Array(20).fill(anchor + 200)];
+        const detector = vi.spyOn(picaPitch, "getPicaPitchResult");
+        const highlighted = series.map((cents, index) => {
+          detector.mockReturnValue({ cents });
+          const result = processOneAudioHop(hop).detectedPitchCents;
+          const window = series.slice(Math.max(0, index - 15), index + 1);
+          expect(result).toBeCloseTo(
+            window.reduce((sum, value) => sum + value, 0) / window.length,
+            2,
+          );
+          return result;
+        });
+        expect(highlighted.at(-1)).toBeCloseTo(anchor + 200, 2);
+        detector.mockRestore();
+      },
+    );
+
+    test("Piano averaging rereads corrected outliers and starts fresh after silence", () => {
+      const hop = createHop();
+      const anchor = hzToCents(220);
+      const detector = vi.spyOn(picaPitch, "getPicaPitchResult");
+      for (const cents of [...Array(20).fill(anchor), anchor + 1200, anchor]) {
+        detector.mockReturnValue({ cents });
+        processOneAudioHop(hop);
+      }
+      expect(processOneAudioHop(hop).detectedPitchCents).toBeCloseTo(anchor, 2);
+      hop.engineState.volume = 0;
+      expect(processOneAudioHop(hop).detectedPitchCents).toBeNaN();
+      hop.engineState.volume = 5;
+      detector.mockReturnValue({ cents: anchor + 200 });
+      expect(processOneAudioHop(hop).detectedPitchCents).toBeCloseTo(anchor + 200, 2);
+      detector.mockRestore();
+    });
+
+    test("Live detected pitch clears on silence even when pitch history is paused", () => {
+      const hop = createHop();
+      for (let i = 0; i < 10; i++) processOneAudioHop(hop);
+      expect(processOneAudioHop(hop).detectedPitchCents).toBeCloseTo(hzToCents(220), 0);
+      hop.engineState.volume = 0;
+      expect(processOneAudioHop(hop).detectedPitchCents).toBeNaN();
+      expect(hop.hopState.processingState.silencePaused).toBe(true);
+      hop.hopState.audioSessionState.analyser = null;
+      expect(processOneAudioHop(hop).detectedPitchCents).toBeNaN();
     });
 
     test("Resetting the remembered maximum immediately changes spectrogram normalization", () => {

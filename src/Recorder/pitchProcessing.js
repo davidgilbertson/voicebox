@@ -2,6 +2,7 @@ import { RingBuffer } from "./ringBuffer.js";
 import { estimateTimelineVibratoRate } from "./Vibrato/vibratoTools.js";
 
 const CLEANUP_WINDOW_SIZE = 7;
+const PIANO_MEAN_SECONDS = 0.2;
 const SMOOTH_RADIUS = 3;
 const SMOOTH_KERNEL = [0.01, 0.08, 0.22, 0.38, 0.22, 0.08, 0.01];
 const MAX_CENTS_PER_STEP = 150; // Our biggest span is 6 -> 900 cents
@@ -26,6 +27,7 @@ export function createPitchProcessingState({ columnRateHz, seconds, silencePause
     silencePauseStepThreshold,
     cleanupWindow: new Float32Array(CLEANUP_WINDOW_SIZE),
     silentStepCount: 0,
+    pianoMeanSampleCount: 0,
     silencePaused: false,
     diagnostics: {
       totalTickCount: 0,
@@ -378,7 +380,8 @@ export function processPitchSample(
   processingState.diagnostics.totalTickCount += 1;
 
   if (processingState.silencePaused) {
-    return { steps: 0, paused: true };
+    processingState.pianoMeanSampleCount = 0;
+    return { steps: 0, paused: true, averagedPitchCents: Number.NaN };
   }
 
   const hasPitch = Number.isFinite(cents);
@@ -397,7 +400,27 @@ export function processPitchSample(
     samplesPerSecond: processingState.columnRateHz,
   });
   processingState.vibratoRateHzRing.setAt(-1, estimatedRateNow ?? Number.NaN);
-  return { steps: 1, paused: false };
+  processingState.pianoMeanSampleCount = hasPitch
+    ? Math.min(
+        processingState.pianoMeanSampleCount + 1,
+        Math.round(processingState.columnRateHz * PIANO_MEAN_SECONDS),
+      )
+    : 0;
+  // Cleanup rewrites recent samples, so reread the small window rather than caching a sum.
+  // Use cents before display smoothing, and never average across silence or a stopped session.
+  let sum = 0;
+  let count = 0;
+  for (let offset = 1; offset <= processingState.pianoMeanSampleCount; offset++) {
+    const sample = processingState.rawPitchCentsRing.at(-offset);
+    if (!Number.isFinite(sample)) break;
+    sum += sample;
+    count++;
+  }
+  return {
+    steps: 1,
+    paused: false,
+    averagedPitchCents: count > 0 ? sum / count : Number.NaN,
+  };
 }
 
 export function resizePitchProcessingState(processingState, nextLength) {

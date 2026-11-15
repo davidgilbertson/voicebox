@@ -41,7 +41,7 @@ Why it exists:
 How it is set:
 
 1. There is a default minimum volume threshold.
-2. The user can calibrate it by making the quietest sound they want Voicebox to treat as intentional input.
+2. The user can calibrate it by making the quietest sound they want Voicebox to treat as intentional input. Calibration uses the highest measured level during one second, without a downward margin; input at or above that level passes the threshold.
 
 Where it is used:
 

@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { isNaturalNote, midiToNoteName, noteNameToMidi } from "../pitchScale.js";
+import {
+  isNaturalNote,
+  midiToNoteName,
+  noteNameToMidi,
+  PITCH_PLOT_Y_INSET,
+} from "../pitchScale.js";
 import { playNote, subscribeToPlayedNotes } from "./piano.js";
 
 const MIDI_MIN = 21;
@@ -29,7 +34,7 @@ function findWhiteMidiAtOrAbove(startMidi) {
   return null;
 }
 
-function buildPianoKeys(minMidiInput, maxMidiInput) {
+function buildPianoKeys(minMidiInput, maxMidiInput, alignToPitch) {
   const minWhiteMidi = findWhiteMidiAtOrBelow(minMidiInput);
   const maxWhiteMidi = findWhiteMidiAtOrAbove(maxMidiInput);
   const minMidi = minWhiteMidi ?? findWhiteMidiAtOrBelow(maxMidiInput);
@@ -49,11 +54,21 @@ function buildPianoKeys(minMidiInput, maxMidiInput) {
     return { whiteKeys: [], blackKeys: [] };
   }
 
-  const whiteHeightPercent = 100 / whiteNotes.length;
+  // Seven equal white keys span twelve semitones. Anchor C centers to exact MIDI
+  // positions; other notes retain piano proportions rather than semitone widths.
+  const whiteHeightPercent = alignToPitch
+    ? (100 * (12 / 7)) / (maxMidiInput - minMidiInput)
+    : 100 / whiteNotes.length;
   const whiteKeys = whiteNotes.map((entry, index) => ({
     note: entry.note,
     midi: entry.midi,
-    topPercent: index * whiteHeightPercent,
+    topPercent: alignToPitch
+      ? (100 *
+          (maxMidiInput -
+            (Math.floor(entry.midi / 12) * 12 + "CDEFGAB".indexOf(entry.note[0]) * (12 / 7)))) /
+          (maxMidiInput - minMidiInput) -
+        whiteHeightPercent / 2
+      : index * whiteHeightPercent,
     heightPercent: whiteHeightPercent,
   }));
 
@@ -89,7 +104,13 @@ function pianoKeyId(note) {
   return `piano-key-${note}`;
 }
 
-export function Piano({ minNote = DEFAULT_MIN_NOTE, maxNote = DEFAULT_MAX_NOTE, onKeyPress }) {
+export function Piano({
+  minNote = DEFAULT_MIN_NOTE,
+  maxNote = DEFAULT_MAX_NOTE,
+  onKeyPress,
+  alignToPitch = false,
+  subscribeToDetectedNotes,
+}) {
   // For audio to play, it requires a user interaction, which means onClick, not onPointerDown
   // But onClick means a slight delay, so we use that for the very first press only
   const [useClickActivation, setUseClickActivation] = useState(true);
@@ -104,8 +125,24 @@ export function Piano({ minNote = DEFAULT_MIN_NOTE, maxNote = DEFAULT_MAX_NOTE, 
     const maxMidiRaw = noteNameToMidi(maxNote) ?? noteNameToMidi(DEFAULT_MAX_NOTE) ?? MIDI_MAX;
     const minMidi = Math.min(minMidiRaw, maxMidiRaw);
     const maxMidi = Math.max(minMidiRaw, maxMidiRaw);
-    return buildPianoKeys(minMidi, maxMidi);
-  }, [maxNote, minNote]);
+    return buildPianoKeys(minMidi, maxMidi, alignToPitch);
+  }, [maxNote, minNote, alignToPitch]);
+
+  useEffect(() => {
+    if (!subscribeToDetectedNotes) return;
+    let highlightedOverlay = null;
+    const unsubscribe = subscribeToDetectedNotes((note) => {
+      if (highlightedOverlay) highlightedOverlay.style.visibility = "";
+      highlightedOverlay = document.getElementById(pianoKeyId(note));
+      // Hide the same overlay used by key presses to reveal the blue underneath.
+      // Visibility keeps a playback animation from overriding a held detected note.
+      if (highlightedOverlay) highlightedOverlay.style.visibility = "hidden";
+    });
+    return () => {
+      unsubscribe();
+      if (highlightedOverlay) highlightedOverlay.style.visibility = "";
+    };
+  }, [subscribeToDetectedNotes, minNote, maxNote]);
 
   const handleKeyPress = (note) => {
     void playNote(note, NOTE_DURATION_SECONDS)
@@ -147,56 +184,65 @@ export function Piano({ minNote = DEFAULT_MIN_NOTE, maxNote = DEFAULT_MAX_NOTE, 
   }, []);
 
   return (
-    <div className="h-full w-full bg-slate-900">
-      <div className="relative h-full w-full overflow-hidden bg-slate-300">
-        <div className="absolute inset-0 flex flex-col bg-black">
-          {whiteKeys.map((key) => {
-            return (
-              <button
-                key={key.note}
-                type="button"
-                aria-label={key.note}
-                onClick={useClickActivation ? () => handleKeyPress(key.note) : undefined}
-                onPointerDown={!useClickActivation ? () => handleKeyPress(key.note) : undefined}
-                className="group relative w-full flex-1 appearance-none overflow-hidden bg-blue-400 text-left"
+    <div className="relative h-full w-full overflow-clip bg-black">
+      <div
+        className="absolute inset-x-0"
+        style={{
+          top: alignToPitch ? PITCH_PLOT_Y_INSET : 0,
+          bottom: alignToPitch ? PITCH_PLOT_Y_INSET : 0,
+        }}
+      >
+        {whiteKeys.map((key) => {
+          return (
+            <button
+              key={key.note}
+              type="button"
+              aria-label={key.note}
+              onClick={(event) => {
+                // Keyboard activation has no pointerdown and must keep working after audio starts.
+                if (useClickActivation || event.detail === 0) handleKeyPress(key.note);
+              }}
+              onPointerDown={!useClickActivation ? () => handleKeyPress(key.note) : undefined}
+              className="group absolute w-full appearance-none overflow-hidden bg-blue-400 text-left"
+              style={{
+                top: `${key.topPercent}%`,
+                height: `${key.heightPercent}%`,
+                borderBottom: "2px solid #000",
+                borderTopRightRadius: "5px",
+                borderBottomRightRadius: "5px",
+              }}
+            >
+              <span
+                id={pianoKeyId(key.note)}
+                className="pointer-events-none absolute inset-0"
                 style={{
-                  borderBottom: "2px solid #000",
-                  borderTopRightRadius: "5px",
-                  borderBottomRightRadius: "5px",
+                  background: "linear-gradient(90deg, #ffffff 0%, #f7f8fa 70%, #eef0f4 100%)",
+                  opacity: 1,
                 }}
-              >
-                <span
-                  id={pianoKeyId(key.note)}
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background: "linear-gradient(90deg, #ffffff 0%, #f7f8fa 70%, #eef0f4 100%)",
-                    opacity: 1,
-                  }}
-                />
-                <span
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 30%, rgba(255,255,255,0) 55%)",
-                    opacity: 0.22,
-                  }}
-                />
-                {key.note.startsWith("C") && (
-                  <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-xl font-light text-slate-400">
-                    {key.note}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+              />
+              <span
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(90deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 30%, rgba(255,255,255,0) 55%)",
+                  opacity: 0.22,
+                }}
+              />
+              {key.note.startsWith("C") && (
+                <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-xl font-light text-slate-400">
+                  {key.note}
+                </span>
+              )}
+            </button>
+          );
+        })}
 
         {blackKeys.map((key) => (
           <div
             key={`${key.note}-well`}
             className="pointer-events-none absolute left-0 z-[1] bg-black"
             style={{
-              top: `calc(${key.topPercent - (key.heightPercent / BLACK_HEIGHT_RATIO) * WELL_VERTICAL_RATIO}% - ${BLACK_VERTICAL_OFFSET_PX}px)`,
+              top: `calc(${key.topPercent - (key.heightPercent / BLACK_HEIGHT_RATIO) * WELL_VERTICAL_RATIO}% - ${alignToPitch ? 0 : BLACK_VERTICAL_OFFSET_PX}px)`,
               height: `${key.heightPercent + (key.heightPercent / BLACK_HEIGHT_RATIO) * (WELL_VERTICAL_RATIO * 2)}%`,
               width: `${(BLACK_WIDTH_RATIO + WELL_RIGHT_RATIO) * 100}%`,
               borderTopRightRadius: "5px",
@@ -211,11 +257,14 @@ export function Piano({ minNote = DEFAULT_MIN_NOTE, maxNote = DEFAULT_MAX_NOTE, 
               key={key.note}
               type="button"
               aria-label={key.note}
-              onClick={useClickActivation ? () => handleKeyPress(key.note) : undefined}
+              onClick={(event) => {
+                // Keyboard activation has no pointerdown and must keep working after audio starts.
+                if (useClickActivation || event.detail === 0) handleKeyPress(key.note);
+              }}
               onPointerDown={!useClickActivation ? () => handleKeyPress(key.note) : undefined}
               className="group absolute left-0 z-10 appearance-none overflow-hidden bg-blue-600"
               style={{
-                top: `calc(${key.topPercent}% - ${BLACK_VERTICAL_OFFSET_PX}px)`,
+                top: `calc(${key.topPercent}% - ${alignToPitch ? 0 : BLACK_VERTICAL_OFFSET_PX}px)`,
                 height: `${key.heightPercent}%`,
                 width: `${BLACK_WIDTH_RATIO * 100}%`,
                 borderTopRightRadius: "4px",

@@ -1,5 +1,8 @@
 # Agent Guidance (Voicebox)
 
+- Project tasks are managed on the [Voicebox Trello board](https://trello.com/b/Ocy9pshC/voicebox).
+- Use the task wrap-up skill before declaring tasks complete.
+
 - Platform: Chrome on Android as primary target; PWA/offline supported; portrait only.
 - Performance is a serious concern. More for battery life than FPS. Think carefully about performance implications of any change. If there's a "simple + slow" way and a "complex + fast" way, do the simple one and let the user know it could be made faster and explain how.
 - Assume the dev server is running, no need to run builds steps.

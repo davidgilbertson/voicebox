@@ -83,10 +83,10 @@ function processHopPitch({
   const volumeStrength =
     volumeSpan > epsilon ? clamp((volume - usedMinVolume) / volumeSpan, 0, 1) : 1;
 
-  const isAboveSilenceThreshold = volume > minVolumeThreshold;
+  const meetsMinimumVolume = volume >= minVolumeThreshold;
   let cents = Number.NaN;
   if (
-    isAboveSilenceThreshold &&
+    meetsMinimumVolume &&
     rawAudioState.ring.sampleCount >= audioSessionState.picaWindowSamples.length
   ) {
     fillPicaWindowSamples(rawAudioState.ring, audioSessionState.picaWindowSamples);
@@ -105,7 +105,7 @@ function processHopPitch({
   const pitchWriteResult = processPitchSample(processingState, {
     autoPauseOnSilence,
     smoothing,
-    hasSignal: isAboveSilenceThreshold,
+    hasSignal: meetsMinimumVolume,
     cents,
     lineStrength: smoothedLineStrength,
   });
@@ -115,6 +115,7 @@ function processHopPitch({
 
   return {
     didFrameDataChange,
+    detectedPitchCents: pitchWriteResult.averagedPitchCents,
     nextLineStrengthEma,
     isSilencePaused: pitchWriteResult?.paused ?? processingState.silencePaused,
   };
@@ -161,6 +162,7 @@ export function processOneAudioHop({ engineState, hopState }) {
   if (!spectrumDb) {
     return {
       didFrameDataChange: false,
+      detectedPitchCents: Number.NaN,
       nextSkipNextSpectrumFrame,
       nextLineStrengthEma: lineStrengthEma,
       shouldPersistMaxVolume: false,
@@ -195,6 +197,7 @@ export function processOneAudioHop({ engineState, hopState }) {
   return {
     didFrameDataChange,
     nextSkipNextSpectrumFrame,
+    detectedPitchCents: pitchResult.detectedPitchCents,
     nextLineStrengthEma: pitchResult.nextLineStrengthEma,
     shouldPersistMaxVolume,
     spectrumDb: nextSpectrumDb,

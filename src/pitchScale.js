@@ -3,6 +3,8 @@ const NATURAL_NOTE_NAMES = new Set(["A", "B", "C", "D", "E", "F", "G"]);
 const A4_HZ = 440;
 const A4_MIDI = 69;
 
+export const PITCH_PLOT_Y_INSET = 5;
+
 function buildPitchNoteOptions(minMidi, maxMidi) {
   const options = [];
   for (let midi = minMidi; midi <= maxMidi; midi += 1) {

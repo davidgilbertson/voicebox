@@ -25,3 +25,19 @@ export function readDeveloperMode() {
 export function writeDeveloperMode(value) {
   ls.set(DEVELOPER_MODE_STORAGE_KEY, value);
 }
+
+export function readShowPitchPiano() {
+  return ls.get("voicebox.showPitchPiano", false) === true;
+}
+
+export function writeShowPitchPiano(value) {
+  ls.set("voicebox.showPitchPiano", value);
+}
+
+export function readHighlightPitchPiano() {
+  return ls.get("voicebox.highlightPitchPiano", false) === true;
+}
+
+export function writeHighlightPitchPiano(value) {
+  ls.set("voicebox.highlightPitchPiano", value);
+}

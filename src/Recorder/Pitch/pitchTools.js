@@ -1,5 +1,5 @@
 import colors from "tailwindcss/colors";
-import { createPitchGridLines } from "../../pitchScale.js";
+import { createPitchGridLines, PITCH_PLOT_Y_INSET as PLOT_Y_INSET } from "../../pitchScale.js";
 import {
   clearCanvasWithViewport,
   createCanvasViewportState,
@@ -23,7 +23,6 @@ const GRID_LABEL_COLORS = {
 const WAVEFORM_LINE_COLOR = colors.blue[400];
 const LABEL_X = 4;
 const PLOT_LEFT = 21;
-const PLOT_Y_INSET = 5;
 const UNSTABLE_TAIL_ALPHAS = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.15, 0.1];
 
 export class PitchChartRenderer {

@@ -24,6 +24,10 @@ export function SettingsPanel({
   onClose,
   developerMode,
   onDeveloperModeChange,
+  highlightPitchPiano,
+  onHighlightPitchPianoChange,
+  showPitchPiano,
+  onShowPitchPianoChange,
   scaleMinNote,
   scaleMaxNote,
   scaleNoteOptions,
@@ -367,6 +371,24 @@ export function SettingsPanel({
             </div>
           </section>
           <div className={settingsSectionHeadingClass}>Pitch &amp; Vibrato Pages</div>
+          <label className="flex min-h-11 items-center justify-between gap-4 text-sm">
+            <span>Show piano on pitch page</span>
+            <input
+              type="checkbox"
+              checked={showPitchPiano}
+              onChange={(event) => onShowPitchPianoChange(event.target.checked)}
+              className={settingsCheckboxClass}
+            />
+          </label>
+          <label className="flex min-h-11 items-center justify-between gap-4 text-sm">
+            <span>Highlight detected pitch on piano</span>
+            <input
+              type="checkbox"
+              checked={highlightPitchPiano}
+              onChange={(event) => onHighlightPitchPianoChange(event.target.checked)}
+              className={settingsCheckboxClass}
+            />
+          </label>
           <fieldset className="space-y-2">
             <legend className="block text-xs tracking-wide text-slate-400 uppercase">
               Pitch line color
