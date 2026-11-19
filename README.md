@@ -68,7 +68,7 @@ How it adapts:
 Where it is used:
 
 1. Pitch-line color normalization uses it as the ceiling.
-2. The spectrogram uses input normalization derived from it. Pitch detection is independent of this maximum; calibration, silence gating, and WAV exports retain the original input levels.
+2. Spectrogram brightness is independent of the remembered maximum. Each column uses its strongest frequency as a reference so that quiet and loud versions of the same vowel show the same harmonic pattern. A 48 dB boost limit keeps very faint background sound dimmer.
 
 ## Recorder Flow
 
@@ -79,7 +79,7 @@ Where it is used:
 3. On each hop, `RecordingEngine`:
    1. Captures analyser spectrum in dB.
    2. Updates the running maximum volume when a new louder input is heard.
-   3. Derives spectrogram gain from the remembered maximum and applies it to the spectrum.
+   3. Sets the display gain for each spectrum independently.
    4. Uses the raw volume threshold to decide whether to run pitch detection, then updates pitch history and line color strength.
    5. Appends a spectrogram column unless silence auto-pause is active.
 4. Rendering happens separately on `requestAnimationFrame`.
@@ -96,7 +96,7 @@ Exported WAV audio follows the chart timeline, including silence auto-pause: sou
 
 PICA stands for `Pitch Inference by Candidate Analysis`.
 
-PICA is the recorder's pitch detector and works on the raw captured audio window. Its correlation scores are independent of input level; the calibrated minimum volume is the only loudness gate. FFT analysis is used separately to draw the spectrogram, with gain correction based on the remembered maximum.
+PICA is the recorder's pitch detector and works on the raw captured audio window. Its correlation scores are independent of input level; the calibrated minimum volume is the only loudness gate. FFT analysis is used separately to draw the spectrogram.
 
 High-level flow:
 

@@ -251,7 +251,12 @@ export function Piano({
           />
         ))}
 
-        {blackKeys.map((key) => {
+        {blackKeys.map((key, index) => {
+          // Each target owns half the gap to its neighbor. The piano clips the two outer targets.
+          const halfGap = (neighbor) =>
+            neighbor
+              ? `-${(Math.abs(neighbor.topPercent - key.topPercent) / key.heightPercent - 1) * 50}%`
+              : "-100vh";
           return (
             <button
               key={key.note}
@@ -262,7 +267,7 @@ export function Piano({
                 if (useClickActivation || event.detail === 0) handleKeyPress(key.note);
               }}
               onPointerDown={!useClickActivation ? () => handleKeyPress(key.note) : undefined}
-              className="group absolute left-0 z-10 appearance-none overflow-hidden bg-blue-600"
+              className="group absolute left-0 z-10 appearance-none bg-blue-600 [&>.pointer-events-none]:rounded-[inherit]"
               style={{
                 top: `calc(${key.topPercent}% - ${alignToPitch ? 0 : BLACK_VERTICAL_OFFSET_PX}px)`,
                 height: `${key.heightPercent}%`,
@@ -273,6 +278,10 @@ export function Piano({
                   "-4px 6px 10px rgba(0, 0, 0, 0.28), -2px 2px 5px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -8px 12px rgba(0,0,0,0.55)",
               }}
             >
+              <span
+                className="absolute inset-x-0"
+                style={{ top: halfGap(blackKeys[index - 1]), bottom: halfGap(blackKeys[index + 1]) }}
+              />
               <span
                 id={pianoKeyId(key.note)}
                 className="pointer-events-none absolute inset-0"

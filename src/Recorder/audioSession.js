@@ -63,15 +63,20 @@ export async function createBaseMicrophoneSession({ fftSize }) {
     await context.resume();
 
     source = context.createMediaStreamSource(stream);
+    // The capture worklet reads channel 0. Feeding stereo directly to an analyser
+    // can halve the level when a microphone supplies silence on channel 1.
+    const firstChannel = context.createChannelSplitter(2);
+    source.connect(firstChannel);
     analyser = context.createAnalyser();
     analyser.fftSize = fftSize;
     analyser.smoothingTimeConstant = 0;
-    source.connect(analyser);
+    firstChannel.connect(analyser, 0);
 
     return {
       context,
       stream,
       source,
+      firstChannel,
       analyser,
     };
   } catch (error) {
@@ -97,13 +102,13 @@ export async function createRecorderAudioSession({
 
     captureNode = new AudioWorkletNode(session.context, "audio-capture-processor");
     captureNode.port.onmessage = onWorkletMessage ?? null;
-    session.source.connect(captureNode);
+    session.firstChannel.connect(captureNode, 0);
 
     if (highResSpectrogram) {
       highResAnalyser = session.context.createAnalyser();
       highResAnalyser.fftSize = fftSize * 2;
       highResAnalyser.smoothingTimeConstant = 0;
-      session.source.connect(highResAnalyser);
+      session.firstChannel.connect(highResAnalyser, 0);
     }
 
     silentOutputGain = session.context.createGain();

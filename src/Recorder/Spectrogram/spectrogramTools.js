@@ -1,5 +1,6 @@
 import colors from "tailwindcss/colors";
 import { clamp, getColorPalette } from "../../tools.js";
+import { SPECTROGRAM_DISPLAY_MAX_DB } from "../hopProcessing.js";
 import {
   clearCanvasWithViewport,
   createCanvasViewportState,
@@ -20,7 +21,6 @@ const LABEL_STROKE_WIDTH = 3;
 const MIN_PENDING_COLUMN_CAPACITY = 1024;
 const DEFAULT_PENDING_COLUMN_CAPACITY = 8192;
 const SPECTROGRAM_DISPLAY_MIN_DB = -100;
-const SPECTROGRAM_DISPLAY_MAX_DB = -15;
 
 function drawLabelWithOutline(ctx, label, x, y) {
   ctx.lineWidth = LABEL_STROKE_WIDTH;

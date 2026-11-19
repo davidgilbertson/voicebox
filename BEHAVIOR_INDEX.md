@@ -39,23 +39,23 @@ Focus visibility > Focus rings stay hidden until Tab or Space is pressed	test/do
 Recorder pages > Per-hop processing > Sound at the calibrated minimum 3 resumes pitch capture while quieter sound pauses it	test/dom/hopProcessing.test.js:71
 Recorder pages > Per-hop processing > Sound at the calibrated minimum 10 resumes pitch capture while quieter sound pauses it	test/dom/hopProcessing.test.js:71
 Recorder pages > Per-hop processing > Calibrated quiet and loud inputs produce the same pitch, spectrum and pitch colour	test/dom/hopProcessing.test.js:89
-Recorder pages > Per-hop processing > Piano pitch averages the latest 200 ms before display smoothing (smoothing: false)	test/dom/hopProcessing.test.js:113
-Recorder pages > Per-hop processing > Piano pitch averages the latest 200 ms before display smoothing (smoothing: true)	test/dom/hopProcessing.test.js:113
-Recorder pages > Per-hop processing > Piano averaging rereads corrected outliers and starts fresh after silence	test/dom/hopProcessing.test.js:136
-Recorder pages > Per-hop processing > Live detected pitch clears on silence even when pitch history is paused	test/dom/hopProcessing.test.js:153
-Recorder pages > Per-hop processing > Resetting the remembered maximum immediately changes spectrogram normalization	test/dom/hopProcessing.test.js:164
-Recorder pages > Per-hop processing > Moderate notes keep their pitch after a loud note raises the remembered maximum	test/dom/hopProcessing.test.js:177
-Recorder pages > Per-hop processing > Repeated hops preserve raw pitch samples and do not accumulate spectrogram gain	test/dom/hopProcessing.test.js:198
-Recorder pages > Per-hop processing > A silent waveform produces no pitch even when the volume gate is open	test/dom/hopProcessing.test.js:208
-Recorder pages > Per-hop processing > The spectrogram maps normalized decibels without another volume gain	test/dom/hopProcessing.test.js:214
-Recorder pages > Per-hop processing > Silence gating skips writing pitch history when it pauses on the first hop	test/dom/hopProcessing.test.js:219
-Recorder pages > Per-hop processing > Raw audio determines pitch even when the spectrum has no peak	test/dom/hopProcessing.test.js:227
-Recorder pages > Per-hop processing > Pitch detection respects the configured pitch range	test/dom/hopProcessing.test.js:240
-Recorder pages > Per-hop processing > Pitch stays unavailable until enough raw samples have arrived	test/dom/hopProcessing.test.js:252
-Recorder pages > Per-hop processing > Below-threshold audio produces no pitch when auto-pause is disabled	test/dom/hopProcessing.test.js:258
-Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution false	test/dom/hopProcessing.test.js:267
-Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution true	test/dom/hopProcessing.test.js:267
-Recorder pages > Per-hop processing > The base analyser is skipped when PICA reads from the high-res spectrogram	test/dom/hopProcessing.test.js:285
+Recorder pages > Per-hop processing > Piano pitch averages the latest 200 ms before display smoothing (smoothing: false)	test/dom/hopProcessing.test.js:114
+Recorder pages > Per-hop processing > Piano pitch averages the latest 200 ms before display smoothing (smoothing: true)	test/dom/hopProcessing.test.js:114
+Recorder pages > Per-hop processing > Piano averaging rereads corrected outliers and starts fresh after silence	test/dom/hopProcessing.test.js:137
+Recorder pages > Per-hop processing > Live detected pitch clears on silence even when pitch history is paused	test/dom/hopProcessing.test.js:154
+Recorder pages > Per-hop processing > Quiet harmonics keep their contrast before, during and after a louder note	test/dom/hopProcessing.test.js:165
+Recorder pages > Per-hop processing > Moderate notes keep their pitch after a loud note raises the remembered maximum	test/dom/hopProcessing.test.js:180
+Recorder pages > Per-hop processing > Repeated hops preserve raw pitch samples and do not accumulate spectrogram gain	test/dom/hopProcessing.test.js:201
+Recorder pages > Per-hop processing > A silent waveform produces no pitch even when the volume gate is open	test/dom/hopProcessing.test.js:211
+Recorder pages > Per-hop processing > The spectrogram maps normalized decibels without another volume gain	test/dom/hopProcessing.test.js:217
+Recorder pages > Per-hop processing > Silence gating skips writing pitch history when it pauses on the first hop	test/dom/hopProcessing.test.js:222
+Recorder pages > Per-hop processing > Raw audio determines pitch even when the spectrum has no peak	test/dom/hopProcessing.test.js:230
+Recorder pages > Per-hop processing > Pitch detection respects the configured pitch range	test/dom/hopProcessing.test.js:243
+Recorder pages > Per-hop processing > Pitch stays unavailable until enough raw samples have arrived	test/dom/hopProcessing.test.js:255
+Recorder pages > Per-hop processing > Below-threshold audio produces no pitch when auto-pause is disabled	test/dom/hopProcessing.test.js:261
+Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution false	test/dom/hopProcessing.test.js:270
+Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution true	test/dom/hopProcessing.test.js:270
+Recorder pages > Per-hop processing > The base analyser is skipped when PICA reads from the high-res spectrogram	test/dom/hopProcessing.test.js:288
 Settings > Calibration uses the measured volume 3 as the minimum threshold	test/dom/micCalibration.test.jsx:22
 Settings > Calibration uses the measured volume 9 as the minimum threshold	test/dom/micCalibration.test.jsx:22
 Settings > Calibrating the mic on the scales page measures without starting the recorder	test/dom/micCalibration.test.jsx:37

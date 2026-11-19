@@ -92,9 +92,10 @@ describe("Recorder pages", () => {
         hop.engineState.volume = (4 + Math.log10((0.01 * scale) / Math.sqrt(2))) * 2.6;
         hop.engineState.volumeTracking.maxHeardVolume = (4 + Math.log10(0.04 * scale)) * 2.6;
         hop.engineState.minVolumeThreshold = (4 + Math.log10(0.001 * scale)) * 2.6;
-        hop.hopState.audioSessionState.analyser.getFloatFrequencyData.mockImplementation((target) =>
-          target.fill(-80 + 20 * Math.log10(scale)),
-        );
+        hop.hopState.audioSessionState.analyser.getFloatFrequencyData.mockImplementation((target) => {
+          target.fill(-80 + 20 * Math.log10(scale));
+          target[10] = -54 + 20 * Math.log10(scale);
+        });
         const rawBefore = hop.hopState.rawAudioState.ring.values();
         const result = processOneAudioHop(hop);
         expect(hop.hopState.rawAudioState.ring.values()).toEqual(rawBefore);
@@ -161,17 +162,19 @@ describe("Recorder pages", () => {
       expect(processOneAudioHop(hop).detectedPitchCents).toBeNaN();
     });
 
-    test("Resetting the remembered maximum immediately changes spectrogram normalization", () => {
+    test("Quiet harmonics keep their contrast before, during and after a louder note", () => {
       const hop = createHop();
-      hop.engineState.volume = 5;
-      hop.engineState.volumeTracking.maxHeardVolume = 9;
-      const before = processOneAudioHop(hop);
-      const beforeDb = before.spectrumDb[0];
-      hop.engineState.volumeTracking.maxHeardVolume = 2;
-      const after = processOneAudioHop(hop);
-      expect(after.spectrumDb[0]).toBeGreaterThan(beforeDb + 25);
-      expect(hop.engineState.volumeTracking.maxHeardVolume).toBe(5);
-      expect(after.shouldPersistMaxVolume).toBe(true);
+      const results = [0, 24, 0].map((gainDb) => {
+        hop.engineState.volume = 4 + (gainDb / 20) * 2.6;
+        hop.hopState.audioSessionState.analyser.getFloatFrequencyData.mockImplementation((bins) => {
+          bins.fill(-Infinity);
+          bins.set([-49 + gainDb, -69 + gainDb, -94 + gainDb], 10);
+        });
+        return Array.from(processOneAudioHop(hop).spectrumDb.slice(10, 13));
+      });
+      expect(results[2]).toEqual(results[0]);
+      expect(results[1]).toEqual(results[0]);
+      expect(results[0]).toEqual([-15, -35, -60]);
     });
 
     test("Moderate notes keep their pitch after a loud note raises the remembered maximum", () => {
@@ -290,10 +293,7 @@ describe("Recorder pages", () => {
         hop.hopState.audioSessionState.highResAnalyser.getFloatFrequencyData,
       ).toHaveBeenCalledTimes(1);
       expect(result.spectrumDb.length).toBe(1024);
-      expect(result.spectrumDb[0]).toBeCloseTo(
-        -40 + 20 * Math.log10(0.25 / 10 ** (4.5 / 2.6 - 4)),
-        4,
-      );
+      expect(result.spectrumDb[0]).toBeCloseTo(-15);
       expect(hop.hopState.processingState.rawPitchCentsRing.newest()).toBeCloseTo(
         hzToCents(220),
         0,

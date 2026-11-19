@@ -63,7 +63,7 @@
     - [Piano pitch averages the latest 200 ms before display smoothing (smoothing: true)](test/dom/hopProcessing.test.js)
     - [Piano averaging rereads corrected outliers and starts fresh after silence](test/dom/hopProcessing.test.js)
     - [Live detected pitch clears on silence even when pitch history is paused](test/dom/hopProcessing.test.js)
-    - [Resetting the remembered maximum immediately changes spectrogram normalization](test/dom/hopProcessing.test.js)
+    - [Quiet harmonics keep their contrast before, during and after a louder note](test/dom/hopProcessing.test.js)
     - [Moderate notes keep their pitch after a loud note raises the remembered maximum](test/dom/hopProcessing.test.js)
     - [Repeated hops preserve raw pitch samples and do not accumulate spectrogram gain](test/dom/hopProcessing.test.js)
     - [A silent waveform produces no pitch even when the volume gate is open](test/dom/hopProcessing.test.js)

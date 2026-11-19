@@ -179,6 +179,10 @@ class FakeAudioContext {
 
   async resume() {}
 
+  createChannelSplitter() {
+    return { connect: () => {} };
+  }
+
   createMediaStreamSource() {
     return {
       connect: () => {},

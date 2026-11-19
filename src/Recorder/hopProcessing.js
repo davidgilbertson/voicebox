@@ -2,9 +2,10 @@ import { clamp } from "../tools.js";
 import { fillPicaWindowSamples, getPicaPitchResult } from "./picaPitch.js";
 import { processPitchSample } from "./pitchProcessing.js";
 
-// Bring each device's remembered loudest RMS to a common spectrogram level.
-// Pitch detection, raw capture and minimum-volume calibration stay raw.
-const NORMALIZED_MAX_RMS = 0.25;
+export const SPECTROGRAM_DISPLAY_MAX_DB = -15;
+
+// Keep near-silence from being lifted all the way to the brightest colour.
+const MAX_SPECTROGRAM_BOOST_DB = 48;
 
 export function createSpectrogramBuffers(binCount) {
   return {
@@ -28,15 +29,12 @@ export function captureSpectrumForHop({ analyser, spectrogramBuffers, skipNextSp
   }
 
   analyser.getFloatFrequencyData(nextBuffers.spectrumDb);
-  let allNegativeInfinity = true;
+  let peakDb = -Infinity;
   for (let i = 0; i < nextBuffers.spectrumDb.length; i += 1) {
-    const dbValue = nextBuffers.spectrumDb[i];
-    if (dbValue !== Number.NEGATIVE_INFINITY) {
-      allNegativeInfinity = false;
-    }
+    peakDb = Math.max(peakDb, nextBuffers.spectrumDb[i]);
   }
 
-  if (allNegativeInfinity) {
+  if (peakDb === -Infinity) {
     return {
       capturedSpectrum: null,
       nextSkipNextSpectrumFrame: true,
@@ -52,6 +50,10 @@ export function captureSpectrumForHop({ analyser, spectrogramBuffers, skipNextSp
     };
   }
 
+  // A single offset preserves formants and subharmonics relative to the strongest
+  // frequency in this FFT window. A louder previous note cannot dim this one.
+  const gainDb = Math.min(SPECTROGRAM_DISPLAY_MAX_DB - peakDb, MAX_SPECTROGRAM_BOOST_DB);
+  for (let i = 0; i < nextBuffers.spectrumDb.length; i++) nextBuffers.spectrumDb[i] += gainDb;
   return {
     capturedSpectrum: {
       spectrumDb: nextBuffers.spectrumDb,
@@ -174,11 +176,6 @@ export function processOneAudioHop({ engineState, hopState }) {
 
   const shouldPersistMaxVolume = volume > volumeTracking.maxHeardVolume + 0.1;
   if (shouldPersistMaxVolume) volumeTracking.maxHeardVolume = volume;
-  const inputGain = NORMALIZED_MAX_RMS / 10 ** (volumeTracking.maxHeardVolume / 2.6 - 4);
-  // Adding dB before the display floor is equivalent to multiplying the input
-  // samples before the FFT, without modifying the raw recording buffer.
-  const inputGainDb = 20 * Math.log10(inputGain);
-  for (let i = 0; i < spectrumDb.length; i += 1) spectrumDb[i] += inputGainDb;
 
   const pitchResult = processHopPitch({
     pitchRange,
