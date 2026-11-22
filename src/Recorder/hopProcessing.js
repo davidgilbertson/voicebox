@@ -4,9 +4,6 @@ import { processPitchSample } from "./pitchProcessing.js";
 
 export const SPECTROGRAM_DISPLAY_MAX_DB = -15;
 
-// Keep near-silence from being lifted all the way to the brightest colour.
-const MAX_SPECTROGRAM_BOOST_DB = 48;
-
 export function createSpectrogramBuffers(binCount) {
   return {
     spectrumDb: new Float32Array(binCount),
@@ -30,9 +27,7 @@ export function captureSpectrumForHop({ analyser, spectrogramBuffers, skipNextSp
 
   analyser.getFloatFrequencyData(nextBuffers.spectrumDb);
   let peakDb = -Infinity;
-  for (let i = 0; i < nextBuffers.spectrumDb.length; i += 1) {
-    peakDb = Math.max(peakDb, nextBuffers.spectrumDb[i]);
-  }
+  for (const value of nextBuffers.spectrumDb) peakDb = Math.max(peakDb, value);
 
   if (peakDb === -Infinity) {
     return {
@@ -50,12 +45,9 @@ export function captureSpectrumForHop({ analyser, spectrogramBuffers, skipNextSp
     };
   }
 
-  // A single offset preserves formants and subharmonics relative to the strongest
-  // frequency in this FFT window. A louder previous note cannot dim this one.
-  const gainDb = Math.min(SPECTROGRAM_DISPLAY_MAX_DB - peakDb, MAX_SPECTROGRAM_BOOST_DB);
-  for (let i = 0; i < nextBuffers.spectrumDb.length; i++) nextBuffers.spectrumDb[i] += gainDb;
   return {
     capturedSpectrum: {
+      peakDb,
       spectrumDb: nextBuffers.spectrumDb,
     },
     nextSkipNextSpectrumFrame: false,
@@ -176,6 +168,12 @@ export function processOneAudioHop({ engineState, hopState }) {
 
   const shouldPersistMaxVolume = volume > volumeTracking.maxHeardVolume + 0.1;
   if (shouldPersistMaxVolume) volumeTracking.maxHeardVolume = volume;
+  // Volume is logarithmic: subtracting the remembered maximum gives the note's
+  // relative strength. Align its strongest harmonic to that target with one gain.
+  const relativeDb = Math.min(0, ((volume - volumeTracking.maxHeardVolume) * 20) / 2.6);
+  const inputGainDb =
+    SPECTROGRAM_DISPLAY_MAX_DB + relativeDb - captureResult.capturedSpectrum.peakDb;
+  for (let i = 0; i < spectrumDb.length; i += 1) spectrumDb[i] += inputGainDb;
 
   const pitchResult = processHopPitch({
     pitchRange,

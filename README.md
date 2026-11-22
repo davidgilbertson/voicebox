@@ -68,7 +68,7 @@ How it adapts:
 Where it is used:
 
 1. Pitch-line color normalization uses it as the ceiling.
-2. Spectrogram brightness is independent of the remembered maximum. Each column uses its strongest frequency as a reference so that quiet and loud versions of the same vowel show the same harmonic pattern. A 48 dB boost limit keeps very faint background sound dimmer.
+2. The note’s strength relative to the remembered maximum sets the target brightness for its strongest harmonic. The same gain applies to all frequencies in the column. We tried setting brightness independently for each column, but quiet breaths appeared as bright stripes.
 
 ## Recorder Flow
 
@@ -79,7 +79,7 @@ Where it is used:
 3. On each hop, `RecordingEngine`:
    1. Captures analyser spectrum in dB.
    2. Updates the running maximum volume when a new louder input is heard.
-   3. Sets the display gain for each spectrum independently.
+   3. Applies spectrogram gain using the updated maximum.
    4. Uses the raw volume threshold to decide whether to run pitch detection, then updates pitch history and line color strength.
    5. Appends a spectrogram column unless silence auto-pause is active.
 4. Rendering happens separately on `requestAnimationFrame`.

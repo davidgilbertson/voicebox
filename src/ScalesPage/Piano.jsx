@@ -131,15 +131,27 @@ export function Piano({
   useEffect(() => {
     if (!subscribeToDetectedNotes) return;
     let highlightedOverlay = null;
-    const unsubscribe = subscribeToDetectedNotes((note) => {
+    const showDetectedNote = (note) => {
       if (highlightedOverlay) highlightedOverlay.style.visibility = "";
       highlightedOverlay = document.getElementById(pianoKeyId(note));
       // Hide the same overlay used by key presses to reveal the blue underneath.
-      // Visibility keeps a playback animation from overriding a held detected note.
       if (highlightedOverlay) highlightedOverlay.style.visibility = "hidden";
+    };
+    let unsubscribeDetected = subscribeToDetectedNotes(showDetectedNote);
+    let resumeTimer;
+    const unsubscribePlayed = subscribeToPlayedNotes(({ durationSeconds }) => {
+      unsubscribeDetected();
+      if (highlightedOverlay) highlightedOverlay.style.visibility = "";
+      clearTimeout(resumeTimer);
+      // Resubscribing immediately receives the current pitch, even if it has held steady.
+      resumeTimer = setTimeout(() => {
+        unsubscribeDetected = subscribeToDetectedNotes(showDetectedNote);
+      }, durationSeconds * 1000);
     });
     return () => {
-      unsubscribe();
+      clearTimeout(resumeTimer);
+      unsubscribePlayed();
+      unsubscribeDetected();
       if (highlightedOverlay) highlightedOverlay.style.visibility = "";
     };
   }, [subscribeToDetectedNotes, minNote, maxNote]);
@@ -251,12 +263,7 @@ export function Piano({
           />
         ))}
 
-        {blackKeys.map((key, index) => {
-          // Each target owns half the gap to its neighbor. The piano clips the two outer targets.
-          const halfGap = (neighbor) =>
-            neighbor
-              ? `-${(Math.abs(neighbor.topPercent - key.topPercent) / key.heightPercent - 1) * 50}%`
-              : "-100vh";
+        {blackKeys.map((key) => {
           return (
             <button
               key={key.note}
@@ -279,8 +286,12 @@ export function Piano({
               }}
             >
               <span
-                className="absolute inset-x-0"
-                style={{ top: halfGap(blackKeys[index - 1]), bottom: halfGap(blackKeys[index + 1]) }}
+                className="absolute top-1/2 left-0 -translate-y-1/2"
+                style={{
+                  // Relative to the black button: half the keyboard wide and one white key tall.
+                  width: `${50 / BLACK_WIDTH_RATIO}%`,
+                  height: `${100 / BLACK_HEIGHT_RATIO}%`,
+                }}
               />
               <span
                 id={pianoKeyId(key.note)}

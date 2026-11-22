@@ -63,7 +63,8 @@
     - [Piano pitch averages the latest 200 ms before display smoothing (smoothing: true)](test/dom/hopProcessing.test.js)
     - [Piano averaging rereads corrected outliers and starts fresh after silence](test/dom/hopProcessing.test.js)
     - [Live detected pitch clears on silence even when pitch history is paused](test/dom/hopProcessing.test.js)
-    - [Quiet harmonics keep their contrast before, during and after a louder note](test/dom/hopProcessing.test.js)
+    - [Equally loud vowels reach the same peak colour and preserve their harmonic contrast](test/dom/hopProcessing.test.js)
+    - [Resetting the remembered maximum immediately changes spectrogram normalization](test/dom/hopProcessing.test.js)
     - [Moderate notes keep their pitch after a loud note raises the remembered maximum](test/dom/hopProcessing.test.js)
     - [Repeated hops preserve raw pitch samples and do not accumulate spectrogram gain](test/dom/hopProcessing.test.js)
     - [A silent waveform produces no pitch even when the volume gate is open](test/dom/hopProcessing.test.js)
@@ -140,6 +141,7 @@
   - [An unavailable saved choice displays Automatic and can be replaced](test/dom/microphoneSelection.test.jsx)
   - [Settings hide the microphone selector until device names become available](test/dom/microphoneSelection.test.jsx)
 - Pitch page
+  - [Played keys take priority over microphone highlights until the last key finishes](test/dom/pianoHighlight.test.jsx)
   - [The optional piano is hidden by default and its settings checkbox remembers showing and hiding it](test/dom/pitchPiano.test.jsx)
   - [The pitch piano uses the pitch range, plays notes without toggling recording, and stays off other recorder pages](test/dom/pitchPiano.test.jsx)
   - [Detected notes highlight white and black keys only when enabled, clear on silence and pause, and remember the setting](test/dom/pitchPiano.test.jsx)

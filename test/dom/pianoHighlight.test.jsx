@@ -33,6 +33,34 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe("Pitch page", () => {
+  test("Played keys take priority over microphone highlights until the last key finishes", async () => {
+    let detectedNote = "D4";
+    const detectionListeners = new Set();
+    render(
+      <Piano subscribeToDetectedNotes={(listener) => {
+        detectionListeners.add(listener);
+        listener(detectedNote);
+        return () => detectionListeners.delete(listener);
+      }} />,
+    );
+    const d4 = document.getElementById("piano-key-D4");
+    const e4 = document.getElementById("piano-key-E4");
+    expect(d4.style.visibility).toBe("hidden");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "C4" })));
+    expect(d4.style.visibility).toBe("");
+    detectedNote = "E4";
+    detectionListeners.forEach((listener) => listener(detectedNote));
+    expect(e4.style.visibility).toBe("");
+    vi.advanceTimersByTime(500);
+    await act(async () => fireEvent.pointerDown(screen.getByRole("button", { name: "C#4" })));
+    vi.advanceTimersByTime(799);
+    expect(e4.style.visibility).toBe("");
+    vi.advanceTimersByTime(1);
+    expect(e4.style.visibility).toBe("hidden");
+  });
+});
+
 describe("Scales page", () => {
   describe("Piano", () => {
     test.each(["C4", "C#4"])(

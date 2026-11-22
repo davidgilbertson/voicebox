@@ -4,6 +4,27 @@ import { VibratoChart } from "./Vibrato/VibratoChart.jsx";
 import { PitchChart } from "./Pitch/PitchChart.jsx";
 import { SpectrogramChart } from "./Spectrogram/SpectrogramChart.jsx";
 
+function VolumeReadout({ engine }) {
+  function readPercent() {
+    const volume = engine.state.volume;
+    // The recorder stores logarithmic levels. Convert their difference back to a
+    // strength ratio so a half-strength note actually reads 50%.
+    return volume > 0
+      ? Math.round(100 * 10 ** ((volume - engine.volumeTracking.maxHeardVolume) / 2.6))
+      : 0;
+  }
+  const [percent, setPercent] = useState(readPercent);
+  useEffect(() => {
+    const timer = setInterval(() => setPercent(readPercent()), 500);
+    return () => clearInterval(timer);
+  }, [engine]);
+  return (
+    <span className="pointer-events-none absolute top-2 left-12 rounded bg-black/75 px-2 py-1 text-xs text-slate-200 tabular-nums">
+      {percent}% of max
+    </span>
+  );
+}
+
 export function Recorder({ activeView, settingsOpen, engine, developerMode }) {
   const vibratoChartRef = useRef(null);
   const pitchChartRef = useRef(null);
@@ -71,6 +92,11 @@ export function Recorder({ activeView, settingsOpen, engine, developerMode }) {
           }
         >
           <SpectrogramChart ref={spectrogramChartRef} className="h-full w-full" />
+          {developerMode &&
+            activeView === "spectrogram" &&
+            engineUi.isAudioRunning &&
+            engineUi.isWantedRunning &&
+            !settingsOpen && <VolumeReadout engine={engine} />}
         </div>
         <div
           data-testid="recorder-view-pitch"

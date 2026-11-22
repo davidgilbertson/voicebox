@@ -1,6 +1,6 @@
+import { SPECTROGRAM_DISPLAY_MAX_DB } from "../hopProcessing.js";
 import colors from "tailwindcss/colors";
 import { clamp, getColorPalette } from "../../tools.js";
-import { SPECTROGRAM_DISPLAY_MAX_DB } from "../hopProcessing.js";
 import {
   clearCanvasWithViewport,
   createCanvasViewportState,

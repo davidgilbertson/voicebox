@@ -443,6 +443,7 @@ export function DebugPage() {
 
         if (timestamp - current.lastPublishedAt >= LEVEL_PUBLISH_INTERVAL_MS) {
           const frameRms = Math.sqrt(current.batchSumSquares / current.batchSampleCount);
+          const frameAbsMax = current.batchAbsMax;
           setAudioContextState(current.context?.state ?? "not-created");
           setTrackDiagnostics({
             hasTrack: Boolean(current.track),
@@ -453,13 +454,13 @@ export function DebugPage() {
           });
           setPageDiagnostics(readPageDiagnostics());
           setLevels({
-            frameAbsMax: current.batchAbsMax,
+            frameAbsMax,
             frameRms,
             frameMin: Number.isFinite(current.batchMin) ? current.batchMin : 0,
             frameMax: Number.isFinite(current.batchMax) ? current.batchMax : 0,
           });
           setMaxHold((currentMaxHold) => ({
-            frameAbsMax: Math.max(currentMaxHold.frameAbsMax, current.batchAbsMax),
+            frameAbsMax: Math.max(currentMaxHold.frameAbsMax, frameAbsMax),
             frameRms: Math.max(currentMaxHold.frameRms, frameRms),
           }));
           current.batchSampleCount = 0;
@@ -533,8 +534,8 @@ export function DebugPage() {
           <summary className="cursor-pointer list-none px-4 py-4 text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">
             Microphone
           </summary>
-          <div className="grid gap-5 px-4 pb-4">
-            <section className="grid gap-3">
+          <div className="grid grid-cols-1 gap-5 px-4 pb-4">
+            <section className="grid grid-cols-1 gap-3 [overflow-wrap:anywhere]">
               <div className="grid gap-2 rounded-xl bg-slate-950 p-3 text-sm text-slate-300">
                 <div>
                   Mic permission query:{" "}
@@ -661,7 +662,7 @@ export function DebugPage() {
               {error ? <p className="text-sm text-red-300">{error}</p> : null}
             </section>
 
-            <section className="grid gap-3 md:grid-cols-2">
+            <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
                 <div className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">
                   Raw Frame Levels
@@ -705,17 +706,14 @@ export function DebugPage() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-x-3 gap-y-2 text-sm text-slate-300">
+                  <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-2 text-sm text-slate-300 tabular-nums">
                     <div />
-                    <div className="text-slate-400">Min</div>
                     <div className="text-slate-400">Current</div>
                     <div className="text-slate-400">Max</div>
                     <div className="text-slate-400">Raw abs</div>
-                    <div>-</div>
                     <div data-testid="raw-current-value">{roundValue(levels.frameAbsMax)}</div>
                     <div>{roundValue(maxHold.frameAbsMax)}</div>
                     <div className="text-slate-400">RMS</div>
-                    <div>{roundValue(0)}</div>
                     <div data-testid="rms-current-value">{roundValue(levels.frameRms)}</div>
                     <div>{roundValue(maxHold.frameRms)}</div>
                   </div>
@@ -740,7 +738,7 @@ export function DebugPage() {
               </div>
             </section>
 
-            <section className="grid gap-3 md:grid-cols-2">
+            <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
                 <div className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">
                   Requested Constraints

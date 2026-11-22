@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import { AppShell } from "./AppShell.jsx";
 import { AboutPage } from "./AboutPage.jsx";
-import { SpectrogramDebugPage } from "./debug/SpectrogramDebugPage.jsx";
+import { V1TestPage } from "./debug/V1TestPage.jsx";
 import { installFocusVisibilityPolicy } from "./focusVisibility.js";
 import "./index.css";
 import { registerSW } from "virtual:pwa-register";
@@ -58,7 +58,7 @@ function CurrentRoute() {
     return <AboutPage />;
   }
   if (pathname === "/debug") {
-    return <SpectrogramDebugPage />;
+    return <V1TestPage />;
   }
   return <Root />;
 }
