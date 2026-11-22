@@ -1,13 +1,14 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import basicSsl from "@vitejs/plugin-basic-ssl";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { VitePWA } from "vite-plugin-pwa";
 
 const APP_DISPLAY_NAME = "Voicebox";
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command }) => {
   const buildTime = new Date();
   const buildTimeSydneyDisplay = new Intl.DateTimeFormat("en-US", {
     timeZone: "Australia/Sydney",
@@ -18,10 +19,8 @@ export default defineConfig(({ mode }) => {
     minute: "2-digit",
     hour12: true,
   }).format(buildTime);
-  // We need https to test the mic on mobile during development
-  // But we don't want https in preview because
-  //  we want to test the service worker installing correctly
-  const useHttps = mode === "development";
+  // Mobile microphone testing uses the same mkcert files across local projects.
+  const certDir = command === "serve" ? join(process.env.LOCALAPPDATA, "dev-certs") : undefined;
   return {
     define: {
       __BUILD_TIME_SYDNEY__: JSON.stringify(buildTimeSydneyDisplay),
@@ -70,16 +69,15 @@ export default defineConfig(({ mode }) => {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
       }),
-      ...(useHttps ? [basicSsl()] : []),
     ],
     server: {
       port: 8089,
+      strictPort: true,
       host: true,
-      https: useHttps,
-    },
-    preview: {
-      port: 8090,
-      host: true,
+      https: certDir && {
+        cert: readFileSync(join(certDir, "dev-server.pem")),
+        key: readFileSync(join(certDir, "dev-server-key.pem")),
+      },
     },
   };
 });
