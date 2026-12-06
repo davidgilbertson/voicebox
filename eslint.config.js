@@ -29,6 +29,12 @@ export default [
       ]
     : []),
   {
+    files: ["vite.config.js"],
+    languageOptions: {
+      globals: globals.nodeBuiltin,
+    },
+  },
+  {
     files: ["src/**/*.js", "src/**/*.jsx", "test/**/*.js", "test/**/*.jsx", "scripts/**/*.js"],
     languageOptions: {
       ecmaVersion: "latest",

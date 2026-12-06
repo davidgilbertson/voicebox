@@ -72,12 +72,12 @@ Microphone selection > Settings hide the selector with only one microphone regar
 Microphone selection > An unavailable saved choice displays Automatic and can be replaced	test/dom/microphoneSelection.test.jsx:107
 Microphone selection > Settings hide the microphone selector until device names become available	test/dom/microphoneSelection.test.jsx:121
 Pitch page > Played keys take priority over microphone highlights until the last key finishes	test/dom/pianoHighlight.test.jsx:37
-Scales page > Piano > Keyboard activation keeps playing C4 after audio starts without doubling pointer notes	test/dom/pianoHighlight.test.jsx:66
-Scales page > Piano > Keyboard activation keeps playing C#4 after audio starts without doubling pointer notes	test/dom/pianoHighlight.test.jsx:66
-Scales page > Piano > Rounded keys have black backing while keeping their blue highlight layers (pitch alignment: false)	test/dom/pianoHighlight.test.jsx:81
-Scales page > Piano > Rounded keys have black backing while keeping their blue highlight layers (pitch alignment: true)	test/dom/pianoHighlight.test.jsx:81
-Scales page > Piano > Pressing a key highlights it while the note sounds	test/dom/pianoHighlight.test.jsx:91
-Scales page > Piano > Programmatically played MIDI notes highlight the matching piano keys	test/dom/pianoHighlight.test.jsx:119
+Scales page > Piano > Keyboard activation keeps playing C4 after audio starts without doubling pointer notes	test/dom/pianoHighlight.test.jsx:68
+Scales page > Piano > Keyboard activation keeps playing C#4 after audio starts without doubling pointer notes	test/dom/pianoHighlight.test.jsx:68
+Scales page > Piano > Rounded keys have black backing while keeping their blue highlight layers (pitch alignment: false)	test/dom/pianoHighlight.test.jsx:83
+Scales page > Piano > Rounded keys have black backing while keeping their blue highlight layers (pitch alignment: true)	test/dom/pianoHighlight.test.jsx:83
+Scales page > Piano > Pressing a key highlights it while the note sounds	test/dom/pianoHighlight.test.jsx:93
+Scales page > Piano > Programmatically played MIDI notes highlight the matching piano keys	test/dom/pianoHighlight.test.jsx:121
 Pitch page > The optional piano is hidden by default and its settings checkbox remembers showing and hiding it	test/dom/pitchPiano.test.jsx:22
 Pitch page > The pitch piano uses the pitch range, plays notes without toggling recording, and stays off other recorder pages	test/dom/pitchPiano.test.jsx:45
 Pitch page > Detected notes highlight white and black keys only when enabled, clear on silence and pause, and remember the setting	test/dom/pitchPiano.test.jsx:82

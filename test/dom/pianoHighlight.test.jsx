@@ -38,11 +38,13 @@ describe("Pitch page", () => {
     let detectedNote = "D4";
     const detectionListeners = new Set();
     render(
-      <Piano subscribeToDetectedNotes={(listener) => {
-        detectionListeners.add(listener);
-        listener(detectedNote);
-        return () => detectionListeners.delete(listener);
-      }} />,
+      <Piano
+        subscribeToDetectedNotes={(listener) => {
+          detectionListeners.add(listener);
+          listener(detectedNote);
+          return () => detectionListeners.delete(listener);
+        }}
+      />,
     );
     const d4 = document.getElementById("piano-key-D4");
     const e4 = document.getElementById("piano-key-E4");
