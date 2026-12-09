@@ -39,24 +39,23 @@ Focus visibility > Focus rings stay hidden until Tab or Space is pressed	test/do
 Recorder pages > Per-hop processing > Sound at the calibrated minimum 3 resumes pitch capture while quieter sound pauses it	test/dom/hopProcessing.test.js:71
 Recorder pages > Per-hop processing > Sound at the calibrated minimum 10 resumes pitch capture while quieter sound pauses it	test/dom/hopProcessing.test.js:71
 Recorder pages > Per-hop processing > Calibrated quiet and loud inputs produce the same pitch, spectrum and pitch colour	test/dom/hopProcessing.test.js:89
-Recorder pages > Per-hop processing > Piano pitch averages the latest 200 ms before display smoothing (smoothing: false)	test/dom/hopProcessing.test.js:113
-Recorder pages > Per-hop processing > Piano pitch averages the latest 200 ms before display smoothing (smoothing: true)	test/dom/hopProcessing.test.js:113
-Recorder pages > Per-hop processing > Piano averaging rereads corrected outliers and starts fresh after silence	test/dom/hopProcessing.test.js:136
-Recorder pages > Per-hop processing > Live detected pitch clears on silence even when pitch history is paused	test/dom/hopProcessing.test.js:153
-Recorder pages > Per-hop processing > Equally loud vowels reach the same peak colour and preserve their harmonic contrast	test/dom/hopProcessing.test.js:164
-Recorder pages > Per-hop processing > Resetting the remembered maximum immediately changes spectrogram normalization	test/dom/hopProcessing.test.js:179
-Recorder pages > Per-hop processing > Moderate notes keep their pitch after a loud note raises the remembered maximum	test/dom/hopProcessing.test.js:192
-Recorder pages > Per-hop processing > Repeated hops preserve raw pitch samples and do not accumulate spectrogram gain	test/dom/hopProcessing.test.js:213
-Recorder pages > Per-hop processing > A silent waveform produces no pitch even when the volume gate is open	test/dom/hopProcessing.test.js:223
-Recorder pages > Per-hop processing > The spectrogram maps normalized decibels without another volume gain	test/dom/hopProcessing.test.js:229
-Recorder pages > Per-hop processing > Silence gating skips writing pitch history when it pauses on the first hop	test/dom/hopProcessing.test.js:234
-Recorder pages > Per-hop processing > Raw audio determines pitch even when the spectrum has no peak	test/dom/hopProcessing.test.js:242
-Recorder pages > Per-hop processing > Pitch detection respects the configured pitch range	test/dom/hopProcessing.test.js:255
-Recorder pages > Per-hop processing > Pitch stays unavailable until enough raw samples have arrived	test/dom/hopProcessing.test.js:267
-Recorder pages > Per-hop processing > Below-threshold audio produces no pitch when auto-pause is disabled	test/dom/hopProcessing.test.js:273
-Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution false	test/dom/hopProcessing.test.js:282
-Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution true	test/dom/hopProcessing.test.js:282
-Recorder pages > Per-hop processing > The base analyser is skipped when PICA reads from the high-res spectrogram	test/dom/hopProcessing.test.js:300
+Recorder pages > Per-hop processing > Piano pitch follows the settled chart through brief gaps and octave errors	test/dom/hopProcessing.test.js:113
+Recorder pages > Per-hop processing > Piano pitch follows the latest chart point when smoothing is off	test/dom/hopProcessing.test.js:140
+Recorder pages > Per-hop processing > Live detected pitch clears on silence even when pitch history is paused	test/dom/hopProcessing.test.js:154
+Recorder pages > Per-hop processing > Equally loud vowels reach the same peak colour and preserve their harmonic contrast	test/dom/hopProcessing.test.js:165
+Recorder pages > Per-hop processing > Resetting the remembered maximum immediately changes spectrogram normalization	test/dom/hopProcessing.test.js:180
+Recorder pages > Per-hop processing > Moderate notes keep their pitch after a loud note raises the remembered maximum	test/dom/hopProcessing.test.js:193
+Recorder pages > Per-hop processing > Repeated hops preserve raw pitch samples and do not accumulate spectrogram gain	test/dom/hopProcessing.test.js:214
+Recorder pages > Per-hop processing > A silent waveform produces no pitch even when the volume gate is open	test/dom/hopProcessing.test.js:224
+Recorder pages > Per-hop processing > The spectrogram maps normalized decibels without another volume gain	test/dom/hopProcessing.test.js:230
+Recorder pages > Per-hop processing > Silence gating skips writing pitch history when it pauses on the first hop	test/dom/hopProcessing.test.js:235
+Recorder pages > Per-hop processing > Raw audio determines pitch even when the spectrum has no peak	test/dom/hopProcessing.test.js:243
+Recorder pages > Per-hop processing > Pitch detection respects the configured pitch range	test/dom/hopProcessing.test.js:256
+Recorder pages > Per-hop processing > Pitch stays unavailable until enough raw samples have arrived	test/dom/hopProcessing.test.js:268
+Recorder pages > Per-hop processing > Below-threshold audio produces no pitch when auto-pause is disabled	test/dom/hopProcessing.test.js:274
+Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution false	test/dom/hopProcessing.test.js:283
+Recorder pages > Per-hop processing > Spectrogram startup skips uninitialized frames at high resolution true	test/dom/hopProcessing.test.js:283
+Recorder pages > Per-hop processing > The base analyser is skipped when PICA reads from the high-res spectrogram	test/dom/hopProcessing.test.js:301
 Settings > Calibration uses the measured volume 3 as the minimum threshold	test/dom/micCalibration.test.jsx:22
 Settings > Calibration uses the measured volume 9 as the minimum threshold	test/dom/micCalibration.test.jsx:22
 Settings > Calibrating the mic on the scales page measures without starting the recorder	test/dom/micCalibration.test.jsx:37
@@ -78,20 +77,17 @@ Scales page > Piano > Rounded keys have black backing while keeping their blue h
 Scales page > Piano > Rounded keys have black backing while keeping their blue highlight layers (pitch alignment: true)	test/dom/pianoHighlight.test.jsx:83
 Scales page > Piano > Pressing a key highlights it while the note sounds	test/dom/pianoHighlight.test.jsx:93
 Scales page > Piano > Programmatically played MIDI notes highlight the matching piano keys	test/dom/pianoHighlight.test.jsx:121
-Pitch page > The optional piano is hidden by default and its settings checkbox remembers showing and hiding it	test/dom/pitchPiano.test.jsx:22
-Pitch page > The pitch piano uses the pitch range, plays notes without toggling recording, and stays off other recorder pages	test/dom/pitchPiano.test.jsx:45
-Pitch page > Detected notes highlight white and black keys only when enabled, clear on silence and pause, and remember the setting	test/dom/pitchPiano.test.jsx:82
-Pitch page > Live audio hops light the detected piano key and silence clears it	test/dom/pitchPiano.test.jsx:126
-Pitch page > Piano keys retain the current note around boundaries and switch beyond the 15-cent margin	test/dom/pitchPiano.test.jsx:156
-Pitch page > Averaging and the switching margin keep 4 Hz vibrato on one piano key	test/dom/pitchPiano.test.jsx:185
-Pitch page > Averaging and the switching margin keep 5 Hz vibrato on one piano key	test/dom/pitchPiano.test.jsx:185
-Pitch page > Averaging and the switching margin keep 6 Hz vibrato on one piano key	test/dom/pitchPiano.test.jsx:185
-Pitch page > Detected note listeners update only at note changes and clear when audio stops	test/dom/pitchPiano.test.jsx:210
-Pitch page > C key centers match chart lines for C3 to C5, including endpoint notes	test/dom/pitchPiano.test.jsx:231
-Pitch page > C key centers match chart lines for A2 to F5, including endpoint notes	test/dom/pitchPiano.test.jsx:231
-Pitch page > C key centers match chart lines for C#3 to F#5, including endpoint notes	test/dom/pitchPiano.test.jsx:231
-Pitch page > C key centers match chart lines for A0 to C8, including endpoint notes	test/dom/pitchPiano.test.jsx:231
-Pitch page > C key centers match chart lines for B3 to C4, including endpoint notes	test/dom/pitchPiano.test.jsx:231
+Pitch page > The optional piano is hidden by default and its settings checkbox remembers showing and hiding it	test/dom/pitchPiano.test.jsx:21
+Pitch page > The pitch piano uses the pitch range, plays notes without toggling recording, and stays off other recorder pages	test/dom/pitchPiano.test.jsx:44
+Pitch page > Detected notes highlight white and black keys only when enabled, clear on silence and pause, and remember the setting	test/dom/pitchPiano.test.jsx:81
+Pitch page > Live audio hops light the detected piano key and silence clears it	test/dom/pitchPiano.test.jsx:125
+Pitch page > Piano keys retain the current note around boundaries and switch beyond the 15-cent margin	test/dom/pitchPiano.test.jsx:155
+Pitch page > Detected note listeners update only at note changes and clear when audio stops	test/dom/pitchPiano.test.jsx:184
+Pitch page > C key centers match chart lines for C3 to C5, including endpoint notes	test/dom/pitchPiano.test.jsx:205
+Pitch page > C key centers match chart lines for A2 to F5, including endpoint notes	test/dom/pitchPiano.test.jsx:205
+Pitch page > C key centers match chart lines for C#3 to F#5, including endpoint notes	test/dom/pitchPiano.test.jsx:205
+Pitch page > C key centers match chart lines for A0 to C8, including endpoint notes	test/dom/pitchPiano.test.jsx:205
+Pitch page > C key centers match chart lines for B3 to C4, including endpoint notes	test/dom/pitchPiano.test.jsx:205
 Pitch detection > Pitch-history length and resolution follow the sample rate and duration	test/dom/pitchProcessing.test.js:47
 Pitch detection > The column rate sets the pitch-history resolution	test/dom/pitchProcessing.test.js:75
 Pitch detection > Silence auto-pause can be disabled so pitch history keeps advancing with NaN values	test/dom/pitchProcessing.test.js:98

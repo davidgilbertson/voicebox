@@ -389,6 +389,7 @@ export class RecordingEngine {
   stopAudio = () => {
     clearTimeout(this.foregroundRecovery?.timer);
     this.foregroundRecovery = null;
+    this.pitchProcessingState.samplesSincePause = 0;
     this.setDetectedPitch(Number.NaN);
     this.state.startAttempt += 1;
     destroyRecorderAudioSession(this.audioSessionState);
@@ -661,7 +662,10 @@ export class RecordingEngine {
   };
 
   setWantsToRun = (isWanted) => {
-    if (!isWanted) this.setDetectedPitch(Number.NaN);
+    if (!isWanted) {
+      this.pitchProcessingState.samplesSincePause = 0;
+      this.setDetectedPitch(Number.NaN);
+    }
     this.setUi({ isWantedRunning: Boolean(isWanted), rawAudioShareError: "" });
     this.syncAudioState();
   };
@@ -787,7 +791,6 @@ export class RecordingEngine {
   };
 
   setDetectedPitch = (cents) => {
-    if (!Number.isFinite(cents)) this.pitchProcessingState.pianoMeanSampleCount = 0;
     // Keep the current key until pitch crosses 15 cents beyond its normal halfway boundary.
     if (this.detectedNote && Math.abs(cents - noteNameToCents(this.detectedNote)) <= 65) return;
     const note = midiToNoteName(69 + (cents - noteNameToCents("A4")) / 100);

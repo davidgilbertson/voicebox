@@ -4,7 +4,6 @@ import { describe, expect, test, vi } from "vitest";
 import { AppShell } from "../../src/AppShell.jsx";
 import { playNote } from "../../src/ScalesPage/piano.js";
 import { Piano } from "../../src/ScalesPage/Piano.jsx";
-import { processPitchSample } from "../../src/Recorder/pitchProcessing.js";
 import { appendRawAudioSamples } from "../../src/Recorder/rawAudio.js";
 import { noteNameToCents, noteNameToHz } from "../../src/pitchScale.js";
 import { PitchChartRenderer } from "../../src/Recorder/Pitch/pitchTools.js";
@@ -181,31 +180,6 @@ describe("Pitch page", () => {
     });
     expect(listener.mock.calls).toEqual([[null], ["C4"], ["C#4"], ["C4"], ["B3"], [null], ["C#4"]]);
   });
-
-  test.each([4, 5, 6])(
-    "Averaging and the switching margin keep %i Hz vibrato on one piano key",
-    (rate) => {
-      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(360);
-      render(<AppShell />);
-      const engine = globalThis.__appRecordingEngineForTests;
-      const listener = vi.fn();
-      engine.subscribeDetectedNote(listener);
-      act(() => {
-        for (let i = 0; i < 150; i++) {
-          const result = processPitchSample(engine.pitchProcessingState, {
-            cents: noteNameToCents("C4") + 70 * Math.sin((2 * Math.PI * rate * i) / 75),
-          });
-          engine.setDetectedPitch(result.averagedPitchCents);
-        }
-        engine.stopAudio();
-        const result = processPitchSample(engine.pitchProcessingState, {
-          cents: noteNameToCents("D4"),
-        });
-        engine.setDetectedPitch(result.averagedPitchCents);
-      });
-      expect(listener.mock.calls).toEqual([[null], ["C4"], [null], ["D4"]]);
-    },
-  );
 
   test("Detected note listeners update only at note changes and clear when audio stops", () => {
     render(<AppShell />);

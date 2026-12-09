@@ -110,46 +110,47 @@ describe("Recorder pages", () => {
       expect(outputs[1].spectrum).toBeCloseTo(outputs[0].spectrum, 4);
     });
 
-    test.each([false, true])(
-      "Piano pitch averages the latest 200 ms before display smoothing (smoothing: %s)",
-      (smoothing) => {
-        const hop = createHop();
-        hop.engineState.smoothing = smoothing;
-        const anchor = hzToCents(220);
-        const series = [...Array(20).fill(anchor), ...Array(20).fill(anchor + 200)];
-        const detector = vi.spyOn(picaPitch, "getPicaPitchResult");
-        const highlighted = series.map((cents, index) => {
-          detector.mockReturnValue({ cents });
-          const result = processOneAudioHop(hop).detectedPitchCents;
-          const window = series.slice(Math.max(0, index - 15), index + 1);
-          expect(result).toBeCloseTo(
-            window.reduce((sum, value) => sum + value, 0) / window.length,
-            2,
-          );
-          return result;
-        });
-        expect(highlighted.at(-1)).toBeCloseTo(anchor + 200, 2);
-        detector.mockRestore();
-      },
-    );
-
-    test("Piano averaging rereads corrected outliers and starts fresh after silence", () => {
+    test("Piano pitch follows the settled chart through brief gaps and octave errors", () => {
       const hop = createHop();
+      hop.engineState.smoothing = true;
       const anchor = hzToCents(220);
+      const series = [
+        ...Array(20).fill(anchor),
+        Number.NaN,
+        ...Array(10).fill(anchor),
+        ...Array(5).fill(anchor + 1200),
+        ...Array(10).fill(anchor),
+        ...Array(12).fill(anchor + 200),
+      ];
       const detector = vi.spyOn(picaPitch, "getPicaPitchResult");
-      for (const cents of [...Array(20).fill(anchor), anchor + 1200, anchor]) {
-        detector.mockReturnValue({ cents });
-        processOneAudioHop(hop);
+      try {
+        const highlighted = series.map((cents) => {
+          detector.mockReturnValue({ cents });
+          return processOneAudioHop(hop).detectedPitchCents;
+        });
+        const displayed = hop.hopState.processingState.smoothedPitchCentsRing.values();
+        expect(highlighted.slice(0, 8).every(Number.isNaN)).toBe(true);
+        expect(highlighted.slice(8)).toEqual(Array.from(displayed.slice(0, -8)));
+        expect(highlighted.slice(18, 50).every(Number.isFinite)).toBe(true);
+      } finally {
+        detector.mockRestore();
       }
-      expect(processOneAudioHop(hop).detectedPitchCents).toBeCloseTo(anchor, 2);
-      hop.engineState.volume = 0;
-      expect(processOneAudioHop(hop).detectedPitchCents).toBeNaN();
-      hop.engineState.volume = 5;
-      detector.mockReturnValue({ cents: anchor + 200 });
-      expect(processOneAudioHop(hop).detectedPitchCents).toBeCloseTo(anchor + 200, 2);
-      detector.mockRestore();
     });
 
+    test("Piano pitch follows the latest chart point when smoothing is off", () => {
+      const hop = createHop();
+      hop.engineState.smoothing = false;
+      const anchor = hzToCents(220);
+      const detector = vi.spyOn(picaPitch, "getPicaPitchResult");
+      try {
+        for (const cents of [...Array(10).fill(anchor), anchor + 200]) {
+          detector.mockReturnValue({ cents });
+          expect(processOneAudioHop(hop).detectedPitchCents).toBeCloseTo(cents, 2);
+        }
+      } finally {
+        detector.mockRestore();
+      }
+    });
     test("Live detected pitch clears on silence even when pitch history is paused", () => {
       const hop = createHop();
       for (let i = 0; i < 10; i++) processOneAudioHop(hop);

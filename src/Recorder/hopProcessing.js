@@ -109,7 +109,7 @@ function processHopPitch({
 
   return {
     didFrameDataChange,
-    detectedPitchCents: pitchWriteResult.averagedPitchCents,
+    detectedPitchCents: pitchWriteResult.detectedPitchCents,
     nextLineStrengthEma,
     isSilencePaused: pitchWriteResult?.paused ?? processingState.silencePaused,
   };
